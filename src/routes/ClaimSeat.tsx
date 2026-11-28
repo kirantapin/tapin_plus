@@ -7,6 +7,8 @@ import {
   CLAIM_HOURS,
   WAITLIST_SALE_ENDS,
   WAITLIST_SALE_POLICY,
+  backCopy,
+  backInLine,
   claimPreview,
   markSaleClaim,
   openSaleSeat,
@@ -43,7 +45,7 @@ import { useMedia } from "../shell/useMedia";
 
 const HOUR = 3_600_000;
 
-type State = { kind: "loading" } | { kind: "out" } | { kind: "member" } | { kind: "claimed" } | { kind: "open"; invite: SeatInvite } | { kind: "sale"; endsMs: number } | { kind: "ended" } | { kind: "listed"; since?: number } | { kind: "none" };
+type State = { kind: "loading" } | { kind: "out" } | { kind: "member" } | { kind: "claimed" } | { kind: "open"; invite: SeatInvite } | { kind: "sale"; endsMs: number } | { kind: "ended" } | { kind: "listed"; since?: number; back?: boolean } | { kind: "none" };
 
 const PREVIEW_ENDS = Date.now() + (CLAIM_HOURS * HOUR - 61_000);
 
@@ -79,6 +81,7 @@ function useClaimState(preview: ClaimPreview | null): [State, () => void] {
   if (preview) {
     if (preview === "open") return [endedNow ? { kind: "ended" } : { kind: "open", invite: { openedMs: PREVIEW_ENDS - CLAIM_HOURS * HOUR, endsMs: PREVIEW_ENDS } }, onEnd];
     if (preview === "listed") return [{ kind: "listed", since: Date.now() }, onEnd];
+    if (preview === "back") return [{ kind: "listed", since: WAITLIST_SALE_ENDS, back: true }, onEnd];
     if (preview === "sale") return [endedNow || !waitlistSaleOn() ? { kind: "ended" } : { kind: "sale", endsMs: saleSeatEnds(PREVIEW_ENDS - CLAIM_HOURS * HOUR) }, onEnd];
     return [{ kind: preview } as State, onEnd];
   }
@@ -91,7 +94,7 @@ function useClaimState(preview: ClaimPreview | null): [State, () => void] {
   if (subscribed === true) return [invite || saleClaimHere() ? { kind: "claimed" } : { kind: "member" }, onEnd];
   if (invite && invite.endsMs > Date.now() && !endedNow) return [{ kind: "open", invite }, onEnd];
   if (invite) return [{ kind: "ended" }, onEnd];
-  /* The Black Friday–Cyber Monday price (model/claim.ts): anyone with the
+  /* The Black Friday price (model/claim.ts), until the close: anyone with the
      link who isn't a member, for now (Sam, 25 Nov 2026: "Anyone with the
      link should be able to claim at the moment since the actual waitlist
      hasn't been fully set up yet"). */
@@ -101,6 +104,9 @@ function useClaimState(preview: ClaimPreview | null): [State, () => void] {
     return [endedNow || Date.now() >= endsMs ? { kind: "ended" } : { kind: "sale", endsMs }, onEnd];
   }
   if (onWaitlist(fresh.user)) {
+    /* On the list before the close and didn't buy: back of the line. */
+    const back = backInLine(fresh.user);
+    if (back !== null) return [{ kind: "listed", since: back, back: true }, onEnd];
     const parsed = Date.parse(String(fresh.user?.waitlist_at ?? ""));
     return [{ kind: "listed", since: Number.isFinite(parsed) ? parsed : undefined }, onEnd];
   }
@@ -297,7 +303,7 @@ export function Questions({ member = false, sale = false }: { member?: boolean; 
     ...(sale
       ? [{
           q: "Who gets the Black Friday price?",
-          a: `Everyone we sent this link to, until 11:59pm Eastern on Tuesday, December 1. Your seat is held for ${CLAIM_HOURS} hours from when you first open it signed in. Claim it in time and your price is locked in for as long as you’re a member, even as more places join. You’ll see it before you pay. Cancel anytime in the Tapin app.`,
+          a: `Everyone we sent this link to, until 11:59pm Eastern on Friday, November 27. Your seat is held for ${CLAIM_HOURS} hours from when you first open it signed in. Claim it in time and your price is locked in for as long as you’re a member, even as more places join. You’ll see it before you pay. Cancel anytime in the Tapin app.`,
         }]
       : []),
     /* A member has claimed already: nothing to explain about claiming. */
@@ -584,6 +590,7 @@ function PreviewBar({ at, go }: { at: ClaimPreview; go: (v: ClaimPreview) => voi
   const steps: ReadonlyArray<[ClaimPreview, string]> = [
     ["out", "Signed out"],
     ["listed", "Not open yet"],
+    ["back", "Back in line"],
     ["none", "Not in line"],
     ["sale", "Black Friday"],
     ["open", "Seat open"],
@@ -884,9 +891,15 @@ export default function ClaimSeat() {
           popupCta: "Sign in to claim",
         }
       : state.kind === "out"
-      ? { title: "You’re up.", lede: "A Tapin Plus seat just opened for you. Sign in with the number you joined the waitlist with to claim it.", fine: `You have ${CLAIM_HOURS} hours. After that, the seat goes to the next person in line and you go back on the waitlist.`, up: true, act, popupCta: "Sign in to claim" }
+      ? /* Signed out, the page can't tell an open seat from a place back in
+           line, and the Black Friday texts still link here: say what's true
+           of both (28 Nov 2026; it was "You're up. A Tapin Plus seat just
+           opened for you."). */
+        { title: "Sign in to see your seat.", lede: "Use the number you joined the waitlist with. If your seat is open, you can claim it straight away.", fine: `An open seat is held for ${CLAIM_HOURS} hours. After that, it goes to the next person in line.`, up: true, act, popupCta: "Sign in to claim" }
       : state.kind === "ended"
         ? { title: `Your ${CLAIM_HOURS} hours ran out.`, lede: "Your seat went to the next person in line. You’re back on the waitlist, and we’ll text you when another seat opens.", up: false, popupCta: "Got it" }
+        : state.kind === "listed" && state.back
+          ? { ...backCopy(), up: false, popupCta: "Got it" }
         : state.kind === "listed"
           ? {
               title: "You’re in line.",
@@ -896,7 +909,7 @@ export default function ClaimSeat() {
               popupCta: "Got it",
             }
           : sale
-            ? { sale: true, title: "This offer is for the waitlist.", lede: `Join the waitlist by 11:59pm Tuesday, December 1, and your seat opens right away, held for ${CLAIM_HOURS} hours at the Black Friday price. Already joined with a different number? Sign in with that one.`, up: false, act, popupCta: "Join the waitlist" }
+            ? { sale: true, title: "This offer is for the waitlist.", lede: `Join the waitlist by 11:59pm Friday, November 27, and your seat opens right away, held for ${CLAIM_HOURS} hours at the Black Friday price. Already joined with a different number? Sign in with that one.`, up: false, act, popupCta: "Join the waitlist" }
             : { title: "You’re not in line yet.", lede: "Tapin Plus is invite only. Join the waitlist and we’ll text you when your seat opens.", up: false, act, popupCta: "Join the waitlist" };
   return (
     <>

@@ -204,12 +204,14 @@ function ParentsPage() {
   return <ParentsHome />;
 }
 
-/* /claim carries the waitlist's Black Friday–Cyber Monday price (model/
-   claim.ts): its policy is named before the page's first render reads the
-   price. The page sells it only to an account on the list. */
+/* /claim carried the waitlist's Black Friday price (model/claim.ts) until
+   the close: its policy is named before the page's first render reads the
+   price. Past the close it is put out at once, so a tab kept from before
+   (whose kept end was the old Tuesday one) never prices with it. */
 function ClaimPage() {
   useState(() => {
-    if (typeof window !== "undefined" && waitlistSaleOn()) setPagePolicy(WAITLIST_SALE_POLICY, WAITLIST_SALE_ENDS);
+    if (typeof window === "undefined") return;
+    setPagePolicy(WAITLIST_SALE_POLICY, waitlistSaleOn() ? WAITLIST_SALE_ENDS : 0);
   });
   return <ClaimSeat />;
 }
