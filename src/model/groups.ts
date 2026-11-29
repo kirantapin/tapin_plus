@@ -184,30 +184,37 @@ export const WELCOME_WEEK: Group = {
    has no end_time, so only the page stops offering it; Kiran can set
    end_time to 2026-12-02T04:59:00Z so the checkout stops too. The pitch
    (Sam: "just using Tapin once, at one of our partners, is enough to make
-   your money back and more"): one $5 credit is more than the $2.99 month. */
-const VIP_ENDS_MS = Date.UTC(2026, 11, 2, 4, 59, 0); // Tue 1 Dec, 11:59pm EST
+   your money back and more"): one $5 credit is more than the $2.99 month.
+
+   BLACK FRIDAY (Sam, 29 Nov 2026: "we should have something about how it's
+   the black friday sale that we're running. We're letting existing tapin
+   users skip the waitlist"): the same page, price and end, now said as the
+   Black Friday sale. The SMS to past Tapin buyers links here, and /claim
+   sends the waitlist here until the same end. The route and analytics id
+   stay "vip" so the earlier texts' link still works. */
+export const VIP_ENDS_MS = Date.UTC(2026, 11, 2, 4, 59, 0); // Tue 1 Dec, 11:59pm EST
 /* When the page went up (14 Nov 2026), for the bar that drains to the end. */
 const VIP_START_MS = Date.UTC(2026, 10, 14, 17, 0, 0);
 
 export function vipGroup(): Group {
   return {
     id: "vip",
-    name: "VIP",
+    name: "Black Friday",
     linkId: null,
     term: "forever",
     seats: null,
     policyId: WELCOME_WEEK_FLASH_POLICY,
     startMs: VIP_START_MS,
     endsMs: VIP_ENDS_MS,
-    headline: "Your own Plus price, until Tuesday, December 1.",
-    label: "VIP offer",
+    headline: "Black Friday: skip the Tapin Plus waitlist.",
+    label: "Black Friday sale",
     endsLine: "Ends Tue 1 Dec, 11:59pm",
     endsShort: "Ends Tue 1 Dec",
-    endedLine: "Your VIP price has ended.",
-    note: "Use one $5 credit once and Plus has paid for itself.",
+    endedLine: "The Black Friday sale has ended.",
+    note: "Existing Tapin users skip the waitlist. Use one $5 credit once and Plus has paid for itself.",
     faq: (first, monthly) => ({
       q: `Why is it ${first}?`,
-      a: `It’s a VIP price for people who signed in to Tapin but haven’t joined Plus yet, and it ends at 11:59pm on Tuesday, December 1. Join before then and you pay ${first} a month for as long as you’re a member, even as more places join. Everyone else pays ${monthly} a month after their first. Use one $5 credit once and the month has paid for itself. Cancel anytime in the Tapin app.`,
+      a: `It’s our Black Friday sale. Tapin Plus has a waitlist, but we’re letting existing Tapin users skip it until 11:59pm on Tuesday, December 1. Join before then and you pay ${first} a month for as long as you’re a member, even as more places join. Everyone else pays ${monthly} a month after their first. Use one $5 credit once and the month has paid for itself. Cancel anytime in the Tapin app.`,
     }),
   };
 }
