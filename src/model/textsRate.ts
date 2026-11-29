@@ -1,4 +1,5 @@
 import { supabase } from "../supabase";
+import { pagePolicy } from "./pagePolicy";
 
 /* ══ $4.99 FOR LIFE FOR TAPIN TEXTS (first $5.99) (Sam, 16 Nov 2026: "when someone clicks
    on the 'receive marketing from tapin' they do so for an exclusive rate",
@@ -23,8 +24,21 @@ const KEY = "tp_plus_texts_rate_v1";
 const preview = () =>
   import.meta.env.DEV && typeof window !== "undefined" && new URLSearchParams(window.location.search).has("textspreview");
 
+/* A page with its own, different price (/vip's $2.99 for life, Sam's
+   Black Friday sale, 29 Nov 2026) keeps it: the box isn't offered there, and
+   a tick kept from another page in this tab doesn't apply. Before this, the
+   checkout tried the texts rate first, so a /vip buyer who ticked the box
+   at sign-in was charged $4.99 a month for life instead of $2.99, with the
+   pay step's box (hidden on such pages) no longer there to untick. Pages
+   whose own price is the texts rate's policy (/claim, /parents, the place
+   pages) are unchanged. */
+const otherPagePrice = (): boolean => {
+  const own = pagePolicy();
+  return own !== null && own !== TEXTS_RATE_POLICY;
+};
+
 /** Whether the texts rate is on offer at all. */
-export const textsRateOn = (): boolean => !!TEXTS_RATE_POLICY || preview();
+export const textsRateOn = (): boolean => (!!TEXTS_RATE_POLICY || preview()) && !otherPagePrice();
 
 /** Whether this visitor ticked the box (kept for the tab, past sign-in). */
 export function textsRateChosen(): boolean {
