@@ -1,4 +1,5 @@
 import { supabase } from "../supabase";
+import { VIP_ENDS_MS } from "./groups";
 /* ══ CLAIMING A SEAT FROM THE WAITLIST (Sam, 19 Nov 2026) ══════════════════
    "when it does open up, they have 48 hours to claim it before their seat
    is no longer available ... a page where they can claim their seat, there'd
@@ -78,6 +79,10 @@ export const waitlistSaleOn = (): boolean => Date.now() < WAITLIST_SALE_ENDS;
    (user_metadata.waitlist_requeued_at, written once by Kiran, see the PR)
    is what the line's order reads: coalesce(waitlist_requeued_at,
    waitlist_at). A later mark (an invite that ran out) wins the same way. */
+/* Black Friday for existing Tapin users (Sam, 29 Nov 2026): /vip sells to
+   anyone who signs in until its end, and /claim points there till then. */
+export const skipSaleOn = (now = Date.now()): boolean => now < VIP_ENDS_MS;
+
 export const REQUEUED_AT = "waitlist_requeued_at";
 
 /** When this account went back in line, or null if it hasn't. Members are

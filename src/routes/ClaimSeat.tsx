@@ -8,6 +8,7 @@ import {
   WAITLIST_SALE_ENDS,
   WAITLIST_SALE_POLICY,
   backCopy,
+  skipSaleOn,
   backInLine,
   claimPreview,
   markSaleClaim,
@@ -772,7 +773,7 @@ export default function ClaimSeat() {
   /* The Black Friday price isn't said on the page (Sam, 25 Nov 2026: "For
      the black friday sale, we shouldn't mention the price I don't think"):
      the checkout shows it at the pay step, after the number. */
-  setPriceHidden(sale && kind !== "listed" && kind !== "ended" && kind !== "loading");
+  setPriceHidden((sale && kind !== "listed" && kind !== "ended" && kind !== "loading") || (!sale && skipSaleOn() && kind !== "open" && kind !== "loading"));
   /* The waitlist's price shows while it's theirs to take: a seat, signed
      out, or not on the list yet (joining opens their seat). A seat that ran
      out, or the list after the sale, sees the ordinary price; the page's
@@ -879,8 +880,32 @@ export default function ClaimSeat() {
           }
         : undefined;
 
+  /* BLACK FRIDAY FOR EXISTING TAPIN USERS (Sam, 29 Nov 2026: "We're letting
+     existing tapin users skip the waitlist"; /claim too, so nobody in line
+     sees "closed" here and "on sale" there): until /vip's end, everyone
+     here but an open seat is sent to /vip, which sells at its own price.
+     No price on this page, as with the waitlist's sale (25 Nov). */
+  const skip = !sale && skipSaleOn();
   const copy: SplitCopy =
-    state.kind === "out" && sale
+    skip
+      ? {
+          sale: true,
+          proof: true,
+          title: "Skip the waitlist this Black Friday.",
+          lede: "It’s our Black Friday sale: existing Tapin users can skip the waitlist and join Tapin Plus today, at a price locked in for as long as you’re a member. It ends at 11:59pm on Tuesday, December 1.",
+          fine: "Cancel anytime in the Tapin app.",
+          up: true,
+          act: {
+            label: "Skip the waitlist",
+            go: () => {
+              if (pv) return;
+              track("plus_claim_to_bf_skip", { state: state.kind });
+              navigate("/vip");
+            },
+          },
+          popupCta: "Skip the waitlist",
+        }
+      : state.kind === "out" && sale
       ? {
           sale: true,
           proof: true,
