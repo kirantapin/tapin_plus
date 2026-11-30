@@ -1,96 +1,133 @@
-/* /reno (30 Nov 2026): /claim's Split in the collage's own colours. The
-   navy is the collage's band, the dot its sun; nothing else changes colour. */
+/* /reno (30 Nov 2026): the home page's parts (plus-app.css) said for Reno.
+   Only what the home has no class for lives here. */
 .reno {
-  --reno-navy: #062a5b;
   --reno-sun: #ec9a1b;
 }
-.reno .sp-left {
-  background: var(--reno-navy);
-  overflow-y: auto;
+/* The collage's arch sits mid-frame: keep it in view behind the words. */
+.reno-band .tpa-band-art {
+  object-position: 50% 42%;
 }
-.reno .sp-mid {
-  grid-template-columns: minmax(0, 1fr);
+.reno .tpa-pbar-dot {
+  background: var(--reno-sun);
 }
-.reno .sp-brand {
-  cursor: default;
+.reno .tpu-plate-dot {
+  background: var(--reno-sun);
+  box-shadow: 0 0 0 3px rgba(236, 154, 27, 0.28);
 }
-.reno-soon {
+.reno-listed {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  justify-self: start;
-  padding: 8px 14px;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 16px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
-  font: 600 14px/18px "Gilroy", Arial, sans-serif;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font: 600 15px/20px "Gilroy", Arial, sans-serif;
 }
-.reno-soon i,
-.reno .sp-since i {
+.reno-listed i {
   width: 9px;
   height: 9px;
   border-radius: 50%;
   background: var(--reno-sun);
-  box-shadow: 0 0 0 3px rgba(236, 154, 27, 0.28);
 }
-.reno .sp-cta {
-  color: var(--reno-navy);
+/* Cards that don't open yet: no pointer, no corner arrow. */
+.reno-place {
+  cursor: default;
 }
-.reno .sp-cta:focus-visible {
-  outline-color: var(--reno-sun);
+/* Lead Dog's pour sits left of centre in its photo. */
+.reno-place .tpa-place-photo[src*="leaddogbrewing"] {
+  object-position: 42% 50%;
 }
-.reno-elsewhere a {
-  color: #ffffff;
-  text-underline-offset: 3px;
+
+/* The held card: the four logos in a row under the words. */
+.reno-card-logos {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
 }
-.reno-art {
-  margin: 0;
-  overflow: hidden;
-  border-radius: 16px;
-  aspect-ratio: 1125 / 804;
-  background: #e9e1d2;
-}
-.reno-art img {
+.reno-card-logos img {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
   object-fit: cover;
+  box-shadow: inset 0 0 0 1px var(--hair), 0 0 0 1px var(--hair);
 }
-.reno-art-phone {
-  display: none;
+.reno-card-line {
+  margin: 10px 0 18px;
+  font: 500 14px/19px "Gilroy", Arial, sans-serif;
+  color: var(--muted);
 }
-.reno .sp-kick {
-  color: var(--reno-navy);
+
+/* How it works: three numbered rows. */
+.reno-steps {
+  display: grid;
+  gap: 4px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
 }
-.reno .cl-steps {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.reno-steps li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  padding: 14px 0;
+  box-shadow: inset 0 -1px 0 var(--hair);
 }
-.reno-note {
-  margin: 0;
+.reno-steps li:last-child {
+  box-shadow: none;
+}
+.reno-step-n {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ink, #141618);
+  color: #ffffff;
+  font: 600 15px/1 "Gilroy", Arial, sans-serif;
+}
+.reno-step-words {
+  display: grid;
+  gap: 3px;
+}
+.reno-step-words small {
+  font: 500 13px/16px "Gilroy", Arial, sans-serif;
+  color: var(--muted);
+}
+.reno-step-words b {
+  font: 600 17px/22px "Gilroy", Arial, sans-serif;
+}
+.reno-step-words span {
   font: 500 15px/21px "Gilroy", Arial, sans-serif;
-  color: var(--cs-muted);
+  color: var(--muted);
 }
 .reno .tpa-qa a {
   color: inherit;
   text-underline-offset: 3px;
 }
-.reno-foot {
-  padding: 0;
-}
-@media (max-width: 1279.98px) {
-  .reno .cl-steps {
+
+@media (min-width: 1024px) {
+  .reno-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .reno-steps li {
     grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 12px;
+    padding: 4px 0 0;
+    box-shadow: none;
   }
-}
-@media (max-width: 1023.98px) {
-  .reno-art-phone {
-    display: block;
-    margin: 0 -20px;
-    border-radius: 0;
-  }
-  .reno-art-desk {
-    display: none;
-  }
-  .reno .sp-left {
+  /* Four cards fill the row, no scrolling. */
+  .reno .reno-places .tpa-rail {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-columns: auto;
     overflow: visible;
   }
 }
