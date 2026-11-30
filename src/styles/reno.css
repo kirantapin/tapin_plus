@@ -5,6 +5,9 @@
   --reno-navy: #062a5b;
   --reno-sun: #ec9a1b;
 }
+.reno .tpg-terms {
+  --sale-accent: var(--reno-sun);
+}
 /* The collage's arch sits mid-frame: keep it behind the words. */
 .reno-band .tpa-band-art {
   object-position: 50% 42%;
@@ -23,71 +26,6 @@
 }
 .reno .ov-c-pay .reno-was {
   font-size: 0.62em;
-}
-/* The presale's terms, in a card under the header: what it is, the price as
-   the one big figure, then the note. On a computer the note sits beside the
-   price across a hairline, so the card stays one short row. */
-.reno-terms {
-  display: grid;
-  gap: 4px 24px;
-}
-.reno-terms-kick {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0;
-  font: 600 14px/18px "Gilroy", Arial, sans-serif;
-  color: var(--muted);
-}
-.reno-terms-kick .tpg-offer-ico {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  color: var(--reno-sun);
-}
-.reno-terms-price {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 8px;
-  margin: 2px 0 0;
-}
-.reno-terms-price b {
-  font: 600 32px/38px "Gilroy", Arial, sans-serif;
-  letter-spacing: -0.02em;
-}
-.reno-terms-price span {
-  white-space: nowrap;
-  font: 600 16px/22px "Gilroy", Arial, sans-serif;
-}
-.reno-terms-was {
-  font: 500 16px/22px "Gilroy", Arial, sans-serif;
-  color: var(--muted);
-  text-decoration-thickness: 1.5px;
-}
-.reno-terms-note {
-  margin: 8px 0 0;
-  max-width: 44ch;
-  font: 500 15px/21px "Gilroy", Arial, sans-serif;
-  color: var(--muted);
-  text-wrap: pretty;
-}
-@media (min-width: 1024px) {
-  .reno-terms {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-  }
-  .reno-terms-kick {
-    grid-column: 1 / -1;
-  }
-  .reno-terms-note {
-    margin: 0;
-    padding-left: 24px;
-    box-shadow: inset 1px 0 0 var(--hair);
-  }
-}
-.reno-band-act {
-  margin-top: 18px;
 }
 /* The place cards don't open yet: no pointer. */
 .reno-place {

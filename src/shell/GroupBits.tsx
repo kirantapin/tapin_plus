@@ -1,3 +1,4 @@
+import "../styles/sale-terms.css";
 import { useEffect, useState } from "react";
 import type { Group } from "../model/groups";
 import { scheduleSeatsLeft } from "../model/seats";
@@ -62,7 +63,8 @@ export function useSaleEnded(group: Group | undefined): boolean {
     if (wait <= 0) return setEnded(true);
     setEnded(false);
     /* setTimeout holds at most ~24.8 days; a sale ends sooner. */
-    const t = window.setTimeout(() => setEnded(true), Math.min(wait, 2_147_000_000));
+    /* Past ~24.8 days the timer fires early; it only ends a sale that has. */
+    const t = window.setTimeout(() => Date.now() >= end && setEnded(true), Math.min(wait, 2_147_000_000));
     return () => window.clearTimeout(t);
   }, [end]);
   return ended;
@@ -170,5 +172,34 @@ export function GroupOffer({ group, first }: { group: Group; first: string }) {
     </p>
     {group.note ? <p className="tpa-wline tpg-note">{group.note}</p> : null}
     </>
+  );
+}
+
+/* ══ A SALE'S TERMS, IN A CARD UNDER THE HEADER (Sam, 30 Nov 2026) ══════════
+   /reno's card, shared with the main page's holiday sale: what it is, the
+   price as the one big figure ("a month for life" kept together, the old
+   price struck beside it), then the note. On a computer the note sits
+   beside the price across a hairline. Its accent is --sale-accent. */
+export function SaleTerms({ label, price, term, was, note }: { label: string; price: string; term: string; was?: string; note?: string }) {
+  return (
+    <section className="tpa-module tpg-terms" aria-label={label}>
+      <p className="tpg-terms-kick">
+        <svg className="tpg-offer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M3.5 12.6V5.2c0-.9.7-1.7 1.7-1.7h7.4c.5 0 .9.2 1.2.5l6.9 6.9c.7.7.7 1.7 0 2.4l-7.4 7.4c-.7.7-1.7.7-2.4 0L4 13.8c-.3-.3-.5-.8-.5-1.2Z" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
+          <circle cx="8.2" cy="8.2" r="1.6" fill="currentColor" />
+        </svg>
+        {label}
+      </p>
+      <p className="tpg-terms-price tnum" aria-label={`${price} ${term}${was ? `, was ${was}` : ""}`}>
+        <b aria-hidden="true">{price}</b>
+        <span aria-hidden="true">{term}</span>
+        {was ? (
+          <s className="tpg-terms-was" aria-hidden="true">
+            {was}
+          </s>
+        ) : null}
+      </p>
+      {note ? <p className="tpg-terms-note">{note}</p> : null}
+    </section>
   );
 }
