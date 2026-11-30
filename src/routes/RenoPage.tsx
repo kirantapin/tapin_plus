@@ -250,11 +250,16 @@ export default function RenoPage() {
         <section className="tpa-module reno-terms" aria-label="The Reno presale">
           {on ? (
             <>
-              <p className="reno-terms-offer tnum">
+              <p className="reno-terms-kick">
                 <Tag />
-                <span>
-                  <b>Reno presale</b> · <s className="reno-was">{WAS}</s> <b>{PRICE} a month for life</b>
-                </span>
+                Reno presale
+              </p>
+              <p className="reno-terms-price tnum" aria-label={`${PRICE} a month for life, was ${WAS}`}>
+                <b aria-hidden="true">{PRICE}</b>
+                <span aria-hidden="true">a month for life</span>
+                <s className="reno-terms-was" aria-hidden="true">
+                  {WAS}
+                </s>
               </p>
               <p className="reno-terms-note">Lock it in before December 31. Use one ${CREDIT} credit and Plus has paid for itself.</p>
             </>
