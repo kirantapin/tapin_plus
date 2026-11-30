@@ -1,0 +1,70 @@
+/* A sale's terms, in a card under the header (shell/GroupBits.tsx SaleTerms,
+   30 Nov 2026): label, the price as the one big figure, then the note. On a
+   computer the note sits beside the price across a hairline, so the card
+   stays one short row. The tag takes --sale-accent: VT orange on the
+   Blacksburg pages, the collage's sun on /reno. */
+.tpg-terms {
+  --sale-accent: #e5751f;
+  display: grid;
+  gap: 4px 24px;
+}
+.tpg-terms-kick {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font: 600 14px/18px "Gilroy", Arial, sans-serif;
+  color: var(--muted);
+}
+.tpg-terms-kick .tpg-offer-ico {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--sale-accent);
+}
+.tpg-terms-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  margin: 2px 0 0;
+}
+.tpg-terms-price b {
+  font: 600 32px/38px "Gilroy", Arial, sans-serif;
+  letter-spacing: -0.02em;
+}
+.tpg-terms-price span {
+  white-space: nowrap;
+  font: 600 16px/22px "Gilroy", Arial, sans-serif;
+}
+.tpg-terms-was {
+  font: 500 16px/22px "Gilroy", Arial, sans-serif;
+  color: var(--muted);
+  text-decoration-thickness: 1.5px;
+}
+.tpg-terms-note {
+  margin: 8px 0 0;
+  max-width: 44ch;
+  font: 500 15px/21px "Gilroy", Arial, sans-serif;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+/* A Join in the header on a phone, under the headline (the card below says
+   the price). */
+.tpg-band-act {
+  margin-top: 18px;
+}
+@media (min-width: 1024px) {
+  .tpg-terms {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .tpg-terms-kick {
+    grid-column: 1 / -1;
+  }
+  .tpg-terms-note {
+    margin: 0;
+    padding-left: 24px;
+    box-shadow: inset 1px 0 0 var(--hair);
+  }
+}

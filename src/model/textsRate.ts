@@ -34,9 +34,11 @@ const preview = () =>
    pages) are unchanged. */
 const otherPagePrice = (): boolean => {
   const own = pagePolicy();
-  /* /reno sells the same $4.99-for-life policy as its own presale price, so
-     there's no texts rate to unlock on top of it (30 Nov 2026). */
-  if (own !== null && typeof window !== "undefined" && window.location.pathname.startsWith("/reno")) return true;
+  /* /reno's presale and the main page's holiday sale sell the same
+     $4.99-for-life policy as their own price, so there's no texts rate to
+     unlock on top of it (30 Nov 2026). The main page only has a policy of
+     its own during the holiday sale. */
+  if (own !== null && typeof window !== "undefined" && (window.location.pathname.startsWith("/reno") || window.location.pathname === "/")) return true;
   return own !== null && own !== TEXTS_RATE_POLICY;
 };
 

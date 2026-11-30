@@ -93,6 +93,12 @@ export interface Group {
   note?: string;
   /** The page's own "Why is it $X?" question, in place of the stock one. */
   faq?: (first: string, monthly: string) => { q: string; a: string };
+  /** Sells while its sale is on, past the waitlist (model/waitlist.ts). */
+  sells?: boolean;
+  /** The sale's terms in a card under the header, not on it (Sam, 30 Nov
+   *  2026, of /reno: "the header is too cluttered"), with the price it's
+   *  struck against. */
+  termsBelow?: { was: string };
 }
 
 export const SMITHS_LANDING: Group = {
@@ -222,6 +228,47 @@ export function vipGroup(): Group {
     faq: (first, monthly) => ({
       q: `Why is it ${first}?`,
       a: `It’s our Cyber Monday sale. Tapin Plus has a waitlist, but we’re letting existing Tapin users skip it until 11:59pm tonight, Monday, November 30. Join before then and you pay ${first} a month for as long as you’re a member, even as more places join. Everyone else pays ${monthly} a month after their first. Use one $5 credit once and the month has paid for itself. Cancel anytime in the Tapin app.`,
+    }),
+  };
+}
+
+/* ══ THE HOLIDAY SALE ON THE MAIN PAGE (Sam, 30 Nov 2026) ═════════════════════
+   "I like this style a lot, can you do smth similar for blacksburg where we
+   have a sale like this? Like blackfriday": /reno's presale, said for
+   Blacksburg. Sam's picks: $4.99 a month for life; ends Thu 31 Dec, 11:59pm
+   ET; on the main page, open to everyone, so plus.tapin.app sells in place
+   of the waitlist until then and waits again after.
+
+   THE OFFER: the public policy 2220e5ff ($3 off the $7.99 bundle, duration
+   forever), the one /parents and /reno sell, named as the page's policy
+   until the end (model/pagePolicy.ts). It's struck against $7.99, the
+   ordinary monthly price. The policy has no end_time: Kiran setting it
+   would stop it at the checkout too, but /reno sells it to the same day. */
+export const HOLIDAY_ENDS_MS = Date.UTC(2027, 0, 1, 4, 59, 0); // Thu 31 Dec, 11:59pm EST
+const HOLIDAY_START_MS = Date.UTC(2026, 10, 30, 20, 0, 0);
+export const holidayOn = (): boolean => Date.now() < HOLIDAY_ENDS_MS;
+
+export function holidayGroup(): Group {
+  return {
+    id: "holiday",
+    name: "Holiday sale",
+    linkId: null,
+    term: "forever",
+    seats: null,
+    policyId: "2220e5ff-12b4-422b-9c18-36be156d4021",
+    startMs: HOLIDAY_START_MS,
+    endsMs: HOLIDAY_ENDS_MS,
+    sells: true,
+    termsBelow: { was: "$7.99" },
+    headline: "One membership for Blacksburg’s best local spots.",
+    label: "Holiday sale",
+    endsLine: "Ends Dec 31, 11:59pm",
+    endsShort: "Ends Dec 31",
+    endedLine: "The holiday sale has ended.",
+    note: "Lock it in before December 31. Use one $5 credit and Plus has paid for itself.",
+    faq: (first, monthly) => ({
+      q: `Why is it ${first}?`,
+      a: `It’s our holiday sale. Join before 11:59pm on Thursday, December 31 and you pay ${first} a month for as long as you’re a member, even as more places join, instead of ${monthly}. Use one $5 credit once and the month has paid for itself. Cancel anytime in the Tapin app.`,
     }),
   };
 }

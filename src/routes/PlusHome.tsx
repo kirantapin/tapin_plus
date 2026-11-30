@@ -49,7 +49,7 @@ import { useTicker } from "../shell/useTicker";
 import { LITE_PLACES } from "../model/lite";
 import type { Group } from "../model/groups";
 import { REFUND_LEAD, REFUND_SHORT, refundAnswer, refundIf } from "../model/refundWords";
-import { GroupBar, GroupClock, GroupEnded, GroupHeadline, GroupLeftLine, GroupOffer, GroupSpots, groupTerm, useGroupSeats, useSaleEnded } from "../shell/GroupBits";
+import { GroupBar, GroupClock, GroupEnded, GroupHeadline, GroupLeftLine, GroupOffer, GroupSpots, SaleTerms, groupTerm, useGroupSeats, useSaleEnded } from "../shell/GroupBits";
 
 /* ══ THE HOME PAGE, IN THE APP'S OWN LOOK (Sam, 3 Nov 2026) ═════════════════
    "I think the design would be a lot more like the app. We don't want a ton
@@ -961,7 +961,8 @@ export default function PlusHome({ placeId, bandSrc, bandPos, group }: { placeId
       return;
     }
     track("plus_join_clicked", { where });
-    openPlusCheckout(where, from, { over });
+    /* A sale's page says its own price in the sheet, not the spots. */
+    openPlusCheckout(where, from, { over, sale: groupOffer && group?.termsBelow ? `The ${group.label?.toLowerCase() ?? "sale"} price, locked in.` : undefined });
   };
   /* Signed in and already a member (Sam, 3 Nov 2026: "If someone is already
      signed in on this page, and they have the membership, the CTA should be
@@ -1006,7 +1007,8 @@ export default function PlusHome({ placeId, bandSrc, bandPos, group }: { placeId
   const invitedVisit = price ? !!price.linkId && !(group?.linkId && price.linkId === group.linkId) : !!expected && !group?.linkId;
   /* /vip keeps selling until its deadline (VIP_ENDS_MS: 11:59pm ET Mon
      30 Nov, Cyber Monday, moved up from Tue 1 Dec), then waits too. */
-  const vipOpen = group?.id === "vip" && !saleEnded;
+  /* So does a group that sells (the holiday sale, model/groups.ts). */
+  const vipOpen = (group?.id === "vip" || !!group?.sells) && !saleEnded;
   const wait = waitlistOn() && !member && !invitedVisit && !vipOpen;
   setWaitlistPage(wait);
   const listed = wait && !waitlistPreview() && (onWaitlist(userSession?.user?.user_metadata as Record<string, unknown> | undefined) || joinedThisVisit());
@@ -1598,7 +1600,25 @@ export default function PlusHome({ placeId, bandSrc, bandPos, group }: { placeId
               <>
                 <GroupHeadline group={group} />
                 {member ? null : <WelcomeCallout />}
-                {groupOffer ? <GroupOffer group={group} first={FIRST_MONTH} /> : saleEnded && !member ? <GroupEnded group={group} /> : null}
+                {/* A sale with its terms below (Sam, 30 Nov 2026: "the header
+                    is too cluttered"): the header keeps the headline, the
+                    figure and, on a phone, Join; the card under it says the
+                    price (SaleTerms). */}
+                {group.termsBelow ? (
+                  groupOffer && !desk ? (
+                    <div className="tpu-act tpg-band-act">
+                      <button type="button" className="tpa-cta tpa-cta-white" onClick={(e) => join("band", e.currentTarget)}>
+                        {joinLabel}
+                      </button>
+                    </div>
+                  ) : saleEnded && !member ? (
+                    <GroupEnded group={group} />
+                  ) : null
+                ) : groupOffer ? (
+                  <GroupOffer group={group} first={FIRST_MONTH} />
+                ) : saleEnded && !member ? (
+                  <GroupEnded group={group} />
+                ) : null}
                 {/* No November 30 clock: the residents' offer is its own,
                     counted in spots (Sam, 10 Nov 2026). */}
               </>
@@ -1754,6 +1774,15 @@ export default function PlusHome({ placeId, bandSrc, bandPos, group }: { placeId
       </header>
 
       <main ref={sheetRef} className="tpa-sheet">
+        {group?.termsBelow && groupOffer ? (
+          <SaleTerms
+            label={group.label ?? group.name}
+            price={FIRST_MONTH}
+            term={gTerm?.long ?? "a month for life"}
+            was={group.termsBelow.was}
+            note={group.note}
+          />
+        ) : null}
         {/* $5 UNLOCKED AT EACH SPOT (Sam, 9 Nov 2026: "a small section right
             under the header for the main tapin callout for the $5 credit
             unlocked at each spot"): the welcome bonus, place by place. Not

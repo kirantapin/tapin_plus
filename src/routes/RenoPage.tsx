@@ -8,6 +8,7 @@ import { openPlusCheckout } from "../shell/PlusCheckout";
 import { useMedia } from "../shell/useMedia";
 import { asset } from "../asset";
 import { HowPhone } from "./parents_sections";
+import { SaleTerms } from "../shell/GroupBits";
 import { FlatMark } from "./parents_kit";
 import "../styles/reno.css";
 
@@ -147,13 +148,6 @@ const Phone = () => (
     <path d="M10.5 17.5h3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
   </svg>
 );
-const Tag = () => (
-  <svg className="tpg-offer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-    <path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1 1 0 0 1 0 1.4l-7.3 7.3a1 1 0 0 1-1.4 0Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-    <circle cx="8" cy="8" r="1.4" fill="currentColor" />
-  </svg>
-);
-
 const pad = (n: number) => String(n).padStart(2, "0");
 function leftLine(r: { days: number; hours: number; minutes: number; seconds: number }) {
   return r.days >= 1 ? `${r.days}d ${pad(r.hours)}h ${pad(r.minutes)}m left` : `${r.hours}h ${pad(r.minutes)}m ${pad(r.seconds)}s left`;
@@ -185,7 +179,7 @@ export default function RenoPage() {
 
   const join = (where: string, el?: HTMLElement | null) => {
     track("reno_join_tapped", { where, presale: on });
-    openPlusCheckout(`reno_${where}`, el ?? null, { town: "Reno" });
+    openPlusCheckout(`reno_${where}`, el ?? null, { town: "Reno", sale: "The Reno presale price, locked in." });
   };
   const cta = (where: string) => (
     <button type="button" className="tpa-cta" onClick={(e) => join(where, e.currentTarget)}>
@@ -233,7 +227,7 @@ export default function RenoPage() {
               <span>in credit every month</span>
             </p>
             {desk ? null : (
-              <div className="tpu-act reno-band-act">
+              <div className="tpu-act tpg-band-act">
                 <button type="button" className="tpa-cta tpa-cta-white" onClick={(e) => join("band", e.currentTarget)}>
                   Join Tapin Plus
                 </button>
@@ -247,26 +241,13 @@ export default function RenoPage() {
         {/* The presale's terms under the header, not on it (Sam, 30 Nov 2026:
             "the header is too cluttered. I think the presale note and the
             header description beneath it should be under the header image"). */}
-        <section className="tpa-module reno-terms" aria-label="The Reno presale">
-          {on ? (
-            <>
-              <p className="reno-terms-kick">
-                <Tag />
-                Reno presale
-              </p>
-              <p className="reno-terms-price tnum" aria-label={`${PRICE} a month for life, was ${WAS}`}>
-                <b aria-hidden="true">{PRICE}</b>
-                <span aria-hidden="true">a month for life</span>
-                <s className="reno-terms-was" aria-hidden="true">
-                  {WAS}
-                </s>
-              </p>
-              <p className="reno-terms-note">Lock it in before December 31. Use one ${CREDIT} credit and Plus has paid for itself.</p>
-            </>
-          ) : (
-            <p className="reno-terms-note">The Reno presale has ended. Join Tapin Plus at the regular price.</p>
-          )}
-        </section>
+        {on ? (
+          <SaleTerms label="Reno presale" price={PRICE} term="a month for life" was={WAS} note={`Lock it in before December 31. Use one $${CREDIT} credit and Plus has paid for itself.`} />
+        ) : (
+          <section className="tpa-module tpg-terms" aria-label="The Reno presale">
+            <p className="tpg-terms-note">The Reno presale has ended. Join Tapin Plus at the regular price.</p>
+          </section>
+        )}
         <section className="tpa-module tps-ladder tps-ladder-rail" aria-labelledby="reno-where">
           <h2 id="reno-where" className="tpa-h2 tps-ladder-title">
             What and where can I use it?

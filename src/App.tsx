@@ -5,7 +5,7 @@ import Arrival from "./shell/Arrival";
 import { PlusCheckoutMount } from "./shell/PlusCheckout";
 import { useEventTracking } from "./context/event_tracking_context";
 import PlusHome from "./routes/PlusHome";
-import { BREXX, SMITHS_LANDING, WELCOME_WEEK, vipGroup, type Group } from "./model/groups";
+import { BREXX, SMITHS_LANDING, WELCOME_WEEK, holidayGroup, holidayOn, vipGroup, type Group } from "./model/groups";
 import { setPagePolicy } from "./model/pagePolicy";
 import { refreshPlusPrice } from "./model/plus";
 import { WAITLIST_SALE_ENDS, WAITLIST_SALE_POLICY, waitlistSaleOn } from "./model/claim";
@@ -106,7 +106,8 @@ export default function App() {
       <Routes>
         {/* THE HOME PAGE IN THE APP'S OWN LOOK (Sam, 3 Nov 2026). Outside
             the shell: it paints the app's light ground edge to edge. */}
-        <Route path="/" element={<PlusHome />} />
+        {/* The holiday sale sells here until 31 Dec, then the waitlist again (model/groups.ts). */}
+        <Route path="/" element={<HomePage />} />
         <Route path="/coffeeholics" element={<CoffeeholicsPage />} />
         {/* The Burg's own page, the same offer (Sam, 12 Nov 2026). */}
         <Route path="/theburg" element={<TheBurgPage />} />
@@ -230,6 +231,13 @@ function RenoPresale() {
     refreshPlusPrice();
   });
   return <RenoPage />;
+}
+
+/* The main page: the holiday sale while it's on (model/groups.ts), then the
+   page as it was (invite only). */
+function HomePage() {
+  const [group] = useState(() => (holidayOn() ? holidayGroup() : null));
+  return group ? <GroupPage group={group} /> : <PlusHome />;
 }
 
 /* The VIP group (model/groups.ts). */
