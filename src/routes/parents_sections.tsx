@@ -888,7 +888,13 @@ export function HowPhone({
   free = false,
   only,
   held = false,
+  places,
+  sampleNumber,
 }: {
+  /** Another town's places for step 3's logos (/reno), in place of Blacksburg's. */
+  places?: ReadonlyArray<{ id: string; logo: string }>;
+  /** Step 2's sample number, in the town's own area code. */
+  sampleNumber?: string;
   audience?: Audience;
   first?: string;
   /** The price held back until the number (model/priceGate.ts). */
@@ -906,7 +912,8 @@ export function HowPhone({
   /* Every place, the page's own first (Sam, 12 Nov 2026: "for the burg page
      and the coffeeholics page the how it works section should show the other
      locations too"). */
-  const shownPlaces = onlyPlace ? [onlyPlace, ...PLACES.filter((p) => p.id !== onlyPlace.id)] : PLACES;
+  const sample = sampleNumber ?? SAMPLE_NUMBER;
+  const shownPlaces: ReadonlyArray<{ id: string; logo: string }> = places ?? (onlyPlace ? [onlyPlace, ...PLACES.filter((p) => p.id !== onlyPlace.id)] : PLACES);
   const first = firstProp ?? prices.FIRST;
   const monthly = monthlyProp ?? prices.MONTHLY;
   const MONTHLY = prices.MONTHLY;
@@ -982,12 +989,12 @@ export function HowPhone({
       let n = 0;
       n0.textContent = "";
       typing.current = window.setInterval(() => {
-        n0.textContent = SAMPLE_NUMBER.slice(0, ++n);
-        if (n >= SAMPLE_NUMBER.length) window.clearInterval(typing.current);
+        n0.textContent = sample.slice(0, ++n);
+        if (n >= sample.length) window.clearInterval(typing.current);
       }, 85);
     } else if (num.current) {
       window.clearInterval(typing.current);
-      num.current.textContent = SAMPLE_NUMBER;
+      num.current.textContent = sample;
     }
     if (student) {
       enterStudent(el, i);
@@ -1118,7 +1125,7 @@ export function HowPhone({
                 </div>
                 <span className="tpp-hw-lbl">{student ? "Your mobile number" : "Their mobile number"}</span>
                 <div className="tpp-hw-field">
-                  <span ref={num}>{SAMPLE_NUMBER}</span>
+                  <span ref={num}>{sample}</span>
                   <span className="tpp-hw-caret" />
                 </div>
                 {held ? null : (
@@ -1145,7 +1152,7 @@ export function HowPhone({
                     <span className="tpp-hw-hr" />
                     <span className="tpp-hw-lbl">Sign in with your number</span>
                     <div className="tpp-hw-field">
-                      <span>{SAMPLE_NUMBER}</span>
+                      <span>{sample}</span>
                     </div>
                     <div className="tpp-hw-on">
                       <i />

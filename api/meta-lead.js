@@ -90,10 +90,7 @@ export default async function handler(req, res) {
     return;
   }
   const user = await who.json();
-  /* A town's own list (/reno, model/waitlist.ts) has its own key and its
-     own event id, so it never doubles with a Blacksburg join. */
-  const town = body.town === "reno" ? "reno" : null;
-  const joined = Date.parse((town ? user?.user_metadata?.[`waitlist_${town}_at`] : user?.user_metadata?.waitlist_at) ?? "");
+  const joined = Date.parse(user?.user_metadata?.waitlist_at ?? "");
   if (!user?.id || !Number.isFinite(joined)) {
     res.status(409).json({ error: "Not on the waitlist" });
     return;
@@ -109,7 +106,7 @@ export default async function handler(req, res) {
   await send(res, pixel, token, {
     event_name: "Lead",
     event_time: at,
-    event_id: town ? `wl${town[0]}_${user.id}` : `wl_${user.id}`,
+    event_id: `wl_${user.id}`,
     action_source: "website",
     ...pageUrl(body),
     user_data: {

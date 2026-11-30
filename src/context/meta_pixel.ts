@@ -160,7 +160,7 @@ const MIRRORED: Record<
  * pixel's. The browser cookies _fbp/_fbc go along so Meta can match the
  * visit. Fire and forget.
  */
-export function sendServerLead(accessToken: string, town?: string): void {
+export function sendServerLead(accessToken: string): void {
   if (!started || typeof window === "undefined") return;
   const cookie = (name: string) => document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`))?.[1];
   try {
@@ -168,7 +168,7 @@ export function sendServerLead(accessToken: string, town?: string): void {
       method: "POST",
       keepalive: true,
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
-      body: JSON.stringify({ fbp: cookie("_fbp"), fbc: cookie("_fbc"), url: window.location.origin + window.location.pathname, ...(town ? { town } : {}) }),
+      body: JSON.stringify({ fbp: cookie("_fbp"), fbc: cookie("_fbc"), url: window.location.origin + window.location.pathname }),
     }).catch(() => undefined);
   } catch {
     /* Analytics must never break the page. */

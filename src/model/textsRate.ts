@@ -34,6 +34,9 @@ const preview = () =>
    pages) are unchanged. */
 const otherPagePrice = (): boolean => {
   const own = pagePolicy();
+  /* /reno sells the same $4.99-for-life policy as its own presale price, so
+     there's no texts rate to unlock on top of it (30 Nov 2026). */
+  if (own !== null && typeof window !== "undefined" && window.location.pathname.startsWith("/reno")) return true;
   return own !== null && own !== TEXTS_RATE_POLICY;
 };
 
