@@ -891,8 +891,8 @@ export default function ClaimSeat() {
       ? {
           sale: true,
           proof: true,
-          title: "Skip the waitlist this Black Friday.",
-          lede: "It’s our Black Friday sale: existing Tapin users can skip the waitlist and join Tapin Plus today, at a price locked in for as long as you’re a member. It ends at 11:59pm on Tuesday, December 1.",
+          title: "Skip the waitlist this Cyber Monday.",
+          lede: "It’s our Cyber Monday sale: existing Tapin users can skip the waitlist and join Tapin Plus today, at a price locked in for as long as you’re a member. It ends at 11:59pm tonight, Monday, November 30.",
           fine: "Cancel anytime in the Tapin app.",
           up: true,
           act: {
