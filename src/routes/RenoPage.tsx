@@ -20,7 +20,7 @@ import "../styles/reno.css";
    The selling home (/vip's layout: the bar with its clock, the collage band,
    the held price card, the places with the three rungs, how it works, the
    questions, the foot), said for Reno: Sam's collage, the collage's navy and
-   sun, and Sam's four spots. The Blacksburg-only parts (the students'
+   sun, and Sam's five spots. The Blacksburg-only parts (the students'
    reels and words, Rob's line, the Coffeeholics order phone, the new-places
    row, the founders) aren't here: they'd be Blacksburg people and places.
 
@@ -53,6 +53,9 @@ const PLACES: RenoPlace[] = [
   { id: "gooddayscafe", name: "Good Days Cafe", kind: "Coffee & cafe" },
   { id: "dubsreno", name: "Dubs Sports Lounge", kind: "Sports bar", bar: true },
   { id: "leaddogbrewing", name: "Lead Dog Brewing", kind: "Brewery & taproom", bar: true },
+  /* The fifth (Sam, 30 Nov 2026): on Tapin already; its mark and the wings
+     basket from crazydshotchicken.com. */
+  { id: "crazydshotchicken", name: "Crazy D’s Hot Chicken", kind: "Hot chicken" },
 ];
 const photo = (id: string) => asset(`/reno/${id}.jpg`);
 const logo = (id: string) => asset(`/reno/${id}-logo.jpg`);
@@ -229,19 +232,6 @@ export default function RenoPage() {
               <b className="tnum">{TOTAL}</b>
               <span>in credit every month</span>
             </p>
-            {on ? (
-              <>
-                <p className="tpa-wline tpg-offer" data-ph-show="">
-                  <Tag />
-                  <span className="tnum">
-                    <b>Reno presale</b> · <s className="reno-was">{WAS}</s> {PRICE} a month for life
-                  </span>
-                </p>
-                <p className="tpa-wline tpg-note">Lock it in before December 31. Use one ${CREDIT} credit and Plus has paid for itself.</p>
-              </>
-            ) : (
-              <p className="tpa-wline tpg-note">The Reno presale has ended. Join Tapin Plus at the regular price.</p>
-            )}
             {desk ? null : (
               <div className="tpu-act reno-band-act">
                 <button type="button" className="tpa-cta tpa-cta-white" onClick={(e) => join("band", e.currentTarget)}>
@@ -254,6 +244,24 @@ export default function RenoPage() {
       </header>
 
       <main className="tpa-sheet">
+        {/* The presale's terms under the header, not on it (Sam, 30 Nov 2026:
+            "the header is too cluttered. I think the presale note and the
+            header description beneath it should be under the header image"). */}
+        <section className="tpa-module reno-terms" aria-label="The Reno presale">
+          {on ? (
+            <>
+              <p className="reno-terms-offer tnum">
+                <Tag />
+                <span>
+                  <b>Reno presale</b> · <s className="reno-was">{WAS}</s> <b>{PRICE} a month for life</b>
+                </span>
+              </p>
+              <p className="reno-terms-note">Lock it in before December 31. Use one ${CREDIT} credit and Plus has paid for itself.</p>
+            </>
+          ) : (
+            <p className="reno-terms-note">The Reno presale has ended. Join Tapin Plus at the regular price.</p>
+          )}
+        </section>
         <section className="tpa-module tps-ladder tps-ladder-rail" aria-labelledby="reno-where">
           <h2 id="reno-where" className="tpa-h2 tps-ladder-title">
             What and where can I use it?

@@ -24,6 +24,33 @@
 .reno .ov-c-pay .reno-was {
   font-size: 0.62em;
 }
+/* The presale's terms, in a card under the header. */
+.reno-terms {
+  display: grid;
+  gap: 6px;
+}
+.reno-terms-offer {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font: 500 16px/22px "Gilroy", Arial, sans-serif;
+}
+.reno-terms-offer b {
+  font-weight: 600;
+}
+.reno-terms-offer .tpg-offer-ico {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: var(--reno-sun);
+}
+.reno-terms-note {
+  margin: 0;
+  font: 500 15px/21px "Gilroy", Arial, sans-serif;
+  color: var(--muted);
+}
 .reno-band-act {
   margin-top: 18px;
 }
