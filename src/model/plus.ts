@@ -142,6 +142,9 @@ const devPrice = (): PlusPrice | null => {
   /* The waitlist's Black Friday price on /claim, until the close (model/claim.ts). */
   if (window.location.pathname.startsWith("/claim") && pagePolicy() !== null)
     return { ...base, first: 4.99, firstFor: "forever", linkId: null };
+  /* The Reno presale (routes/RenoPage.tsx), $4.99 for life, until it ends. */
+  if (window.location.pathname.startsWith("/reno") && pagePolicy() !== null)
+    return { ...base, first: 4.99, firstFor: "forever", linkId: null, policyId: pagePolicy() ?? undefined };
   /* A group's year-long link (model/groups.ts) before Kiran's link exists. */
   if (q.has("slpreview")) return { ...base, first: 3.99, firstFor: "forever", linkId: "slpreview" };
   /* Brexx's for-life link (model/groups.ts BREXX) before Kiran's exists. */

@@ -41,7 +41,7 @@ import { lockScroll } from "./scrollLock";
 /* ── The one open sheet, as a tiny store ─────────────────────────────────── */
 /* `from`: the Join that was tapped. `opener`: what had focus, to go back to.
    `over`: another pop-up's backdrop is up and hands over to this one. */
-type Open = { where: string; mode: "join" | "signin" | "waitlist"; from?: HTMLElement | null; opener?: HTMLElement | null; over?: boolean };
+type Open = { where: string; mode: "join" | "signin" | "waitlist"; from?: HTMLElement | null; opener?: HTMLElement | null; over?: boolean; town?: string };
 let openFrom: Open | null = null;
 const listeners = new Set<() => void>();
 const set = (next: Open | null) => {
@@ -88,8 +88,8 @@ export const usePlusCheckoutOpen = () => useSyncExternalStore(subscribe, () => o
 /** Opens the checkout. `where` is which Join was tapped, for tracking; `from`
  *  is the button itself (the island grows out of the bar that holds it, or
  *  out of it; shell/island.ts). `over`: called from inside another pop-up. */
-export const openPlusCheckout = (where: string, from?: HTMLElement | null, opts?: { over?: boolean }) =>
-  set({ where, mode: "join", from, opener: focused() ?? from ?? null, over: !!opts?.over });
+export const openPlusCheckout = (where: string, from?: HTMLElement | null, opts?: { over?: boolean; town?: string }) =>
+  set({ where, mode: "join", from, opener: focused() ?? from ?? null, over: !!opts?.over, town: opts?.town });
 
 /** Opens the same sheet to sign in only: the number, the code, then it
  *  closes (Sam, 4 Nov 2026: "there needs to be a sign in and sign out option
@@ -113,6 +113,7 @@ export function PlusCheckoutMount() {
       over={open.over}
       signInOnly={open.mode === "signin"}
       waitlist={open.mode === "waitlist"}
+      town={open.town}
       onClose={() => set(null)}
     />
   ) : null;
@@ -142,6 +143,7 @@ function PlusCheckoutSheet({
   over = false,
   signInOnly = false,
   waitlist = false,
+  town = "Blacksburg",
   onClose,
 }: {
   where: string;
@@ -150,6 +152,8 @@ function PlusCheckoutSheet({
   over?: boolean;
   signInOnly?: boolean;
   waitlist?: boolean;
+  /** The chip beside "Join Tapin Plus": the town the page is for (/reno). */
+  town?: string;
   onClose: () => void;
 }) {
   const { userSession, accessToken, subscribed } = useAuth();
@@ -410,7 +414,7 @@ function PlusCheckoutSheet({
       <Done texted />
     ) : !signedIn || signInOnly ? (
       /* Signing in only stays on this screen while it closes itself. */
-      <SignIn onStage={setSignInStage} plain={signInOnly} />
+      <SignIn onStage={setSignInStage} plain={signInOnly} town={town === "Blacksburg" ? undefined : town} />
     ) : subscribed === true ? (
       <Done />
     ) : (
@@ -483,7 +487,7 @@ function PlusCheckoutSheet({
           ) : (
             <div className="pck-head">
               <h2 id="pck-title" className="pck-title">
-                Join Tapin Plus <span className="pck-town">Blacksburg</span>
+                Join Tapin Plus <span className="pck-town">{town}</span>
               </h2>
               <p className="pck-price tnum">
                 {/* A promo link's audience mark beside its price (model/invite.ts),
@@ -558,10 +562,13 @@ function SignIn({
   waitlist = false,
   preview = false,
   onPreviewDone,
+  town,
 }: {
   onStage: (stage: "phone" | "code") => void;
   plain?: boolean;
   waitlist?: boolean;
+  /** Another town's page (/reno): its own presale line, not Blacksburg's spots. */
+  town?: string;
   /** ?wlpreview: no text sent, no code checked, nothing joined. */
   preview?: boolean;
   onPreviewDone?: () => void;
@@ -789,6 +796,15 @@ function SignIn({
     <GroupClock group={WELCOME_WEEK} className="ov-spots pck-seats" />
   ) : forLifePlace && forLifeEnds ? (
     <PlaceSeats placeId={forLifePlace} first={usd(price?.first)} ends={forLifeEnds} className="pck-seats" />
+  ) : town && price?.firstFor === "forever" ? (
+    /* Another town's presale (/reno): its price for life, no Blacksburg
+       spots counter. */
+    <div className="plus-seats pck-seats">
+      <p className="plus-seats-line">
+        <b className="tnum">{usd(price.first)}/mo for life</b>
+        <span>The {town} presale price, locked in.</span>
+      </p>
+    </div>
   ) : priceHidden() ? (
     /* The price after the number (model/priceGate.ts): the spots alone. */
     <PlusSeats monthly="this round's price" then={false} className="pck-seats" />

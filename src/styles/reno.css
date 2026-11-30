@@ -1,0 +1,80 @@
+/* /reno (30 Nov 2026): the Blacksburg home's parts in Reno's colours. The
+   collage's navy band stands where Virginia Tech maroon is, its sun where
+   VT orange is; Plus's money green is Plus's in every town. */
+.reno {
+  --reno-navy: #062a5b;
+  --reno-sun: #ec9a1b;
+}
+/* The collage's arch sits mid-frame: keep it behind the words. */
+.reno-band .tpa-band-art {
+  object-position: 50% 42%;
+}
+.reno .tpa-pbar-dot {
+  background: var(--reno-sun);
+}
+.reno .tpg-left {
+  color: var(--reno-sun);
+}
+.reno-was {
+  margin-right: 0.15em;
+  font-weight: 500;
+  opacity: 0.6;
+  text-decoration-thickness: 2px;
+}
+.reno .ov-c-pay .reno-was {
+  font-size: 0.62em;
+}
+/* The presale's terms, in a card under the header. */
+.reno-terms {
+  display: grid;
+  gap: 6px;
+}
+.reno-terms-offer {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font: 500 16px/22px "Gilroy", Arial, sans-serif;
+}
+.reno-terms-offer b {
+  font-weight: 600;
+}
+.reno-terms-offer .tpg-offer-ico {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: var(--reno-sun);
+}
+.reno-terms-note {
+  margin: 0;
+  font: 500 15px/21px "Gilroy", Arial, sans-serif;
+  color: var(--muted);
+}
+.reno-band-act {
+  margin-top: 18px;
+}
+/* The place cards don't open yet: no pointer. */
+.reno-place {
+  cursor: default;
+}
+/* Lead Dog's pour sits left of centre in its photo. */
+.reno-place .tpa-place-photo[src*="leaddogbrewing"] {
+  object-position: 42% 50%;
+}
+
+/* How it works: the phone on Reno's ground. */
+.reno .tpp-hw-stage {
+  background: var(--reno-navy);
+}
+.reno .tpp-hw-sun {
+  background: var(--reno-sun);
+}
+.reno :is(.tpp-hw-caret, .tpp-hw-step[data-on] .tpp-hw-ic, .tpp-hw-timer i) {
+  background: var(--reno-navy);
+}
+
+.reno .tpa-qa a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
