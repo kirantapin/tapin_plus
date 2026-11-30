@@ -116,7 +116,7 @@ export default function App() {
             life until the end of today, on Sam's Welcome Week collage. */}
         <Route path="/welcome-week" element={<GroupPage group={WELCOME_WEEK} bandSrc={asset("/groups/welcome-week.webp")} />} />
         {/* The comeback price texted to people who signed in but didn't
-            join (Sam, 14 Nov 2026), until 11:59pm ET Tue 1 Dec. */}
+            join (Sam, 14 Nov 2026), until 11:59pm ET Mon 30 Nov (Cyber Monday). */}
         <Route path="/vip" element={<VipPage />} />
         <Route path="/in" element={<Members />} />
         {/* The texted link for an open waitlist seat (19 Nov 2026). */}

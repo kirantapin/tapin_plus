@@ -1004,8 +1004,8 @@ export default function PlusHome({ placeId, bandSrc, bandPos, group }: { placeId
      link texted to someone on the list. A group page puts its own link in
      the address, so its own link isn't an invite. */
   const invitedVisit = price ? !!price.linkId && !(group?.linkId && price.linkId === group.linkId) : !!expected && !group?.linkId;
-  /* /vip keeps selling until its texted deadline, 11:59pm ET Tue 1 Dec
-     (Sam, 17 Nov 2026: "keep vip open until dec 1"), then waits too. */
+  /* /vip keeps selling until its deadline (VIP_ENDS_MS: 11:59pm ET Mon
+     30 Nov, Cyber Monday, moved up from Tue 1 Dec), then waits too. */
   const vipOpen = group?.id === "vip" && !saleEnded;
   const wait = waitlistOn() && !member && !invitedVisit && !vipOpen;
   setWaitlistPage(wait);

@@ -182,7 +182,8 @@ export const WELCOME_WEEK: Group = {
    Monday is 30 November), the same moment for everyone. It replaced the
    first version's 24 hours from each phone's first visit. The policy itself
    has no end_time, so only the page stops offering it; Kiran can set
-   end_time to 2026-12-02T04:59:00Z so the checkout stops too. The pitch
+   end_time to 2026-12-01T04:59:00Z (the Cyber Monday close below) so
+   the checkout stops too. The pitch
    (Sam: "just using Tapin once, at one of our partners, is enough to make
    your money back and more"): one $5 credit is more than the $2.99 month.
 
@@ -191,30 +192,36 @@ export const WELCOME_WEEK: Group = {
    users skip the waitlist"): the same page, price and end, now said as the
    Black Friday sale. The SMS to past Tapin buyers links here, and /claim
    sends the waitlist here until the same end. The route and analytics id
-   stay "vip" so the earlier texts' link still works. */
-export const VIP_ENDS_MS = Date.UTC(2026, 11, 2, 4, 59, 0); // Tue 1 Dec, 11:59pm EST
+   stay "vip" so the earlier texts' link still works.
+
+   CYBER MONDAY (Sam, 30 Nov 2026: "let's change it to cyber monday. Extend
+   the offer last chance today to get tapin plus for life at $2.99"; he
+   picked closing tonight for everyone): the same page and price, said as
+   the Cyber Monday sale, closing at 11:59pm ET Monday 30 November, a day
+   before the Tuesday end above. */
+export const VIP_ENDS_MS = Date.UTC(2026, 11, 1, 4, 59, 0); // Mon 30 Nov, 11:59pm EST
 /* When the page went up (14 Nov 2026), for the bar that drains to the end. */
 const VIP_START_MS = Date.UTC(2026, 10, 14, 17, 0, 0);
 
 export function vipGroup(): Group {
   return {
     id: "vip",
-    name: "Black Friday",
+    name: "Cyber Monday",
     linkId: null,
     term: "forever",
     seats: null,
     policyId: WELCOME_WEEK_FLASH_POLICY,
     startMs: VIP_START_MS,
     endsMs: VIP_ENDS_MS,
-    headline: "Black Friday: skip the Tapin Plus waitlist.",
-    label: "Black Friday sale",
-    endsLine: "Ends Tue 1 Dec, 11:59pm",
-    endsShort: "Ends Tue 1 Dec",
-    endedLine: "The Black Friday sale has ended.",
+    headline: "Cyber Monday: skip the Tapin Plus waitlist.",
+    label: "Cyber Monday sale",
+    endsLine: "Ends tonight, 11:59pm",
+    endsShort: "Ends tonight",
+    endedLine: "The Cyber Monday sale has ended.",
     note: "Existing Tapin users skip the waitlist. Use one $5 credit once and Plus has paid for itself.",
     faq: (first, monthly) => ({
       q: `Why is it ${first}?`,
-      a: `It’s our Black Friday sale. Tapin Plus has a waitlist, but we’re letting existing Tapin users skip it until 11:59pm on Tuesday, December 1. Join before then and you pay ${first} a month for as long as you’re a member, even as more places join. Everyone else pays ${monthly} a month after their first. Use one $5 credit once and the month has paid for itself. Cancel anytime in the Tapin app.`,
+      a: `It’s our Cyber Monday sale. Tapin Plus has a waitlist, but we’re letting existing Tapin users skip it until 11:59pm tonight, Monday, November 30. Join before then and you pay ${first} a month for as long as you’re a member, even as more places join. Everyone else pays ${monthly} a month after their first. Use one $5 credit once and the month has paid for itself. Cancel anytime in the Tapin app.`,
     }),
   };
 }
