@@ -1,0 +1,96 @@
+/* /reno (30 Nov 2026): /claim's Split in the collage's own colours. The
+   navy is the collage's band, the dot its sun; nothing else changes colour. */
+.reno {
+  --reno-navy: #062a5b;
+  --reno-sun: #ec9a1b;
+}
+.reno .sp-left {
+  background: var(--reno-navy);
+  overflow-y: auto;
+}
+.reno .sp-mid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.reno .sp-brand {
+  cursor: default;
+}
+.reno-soon {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  justify-self: start;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  font: 600 14px/18px "Gilroy", Arial, sans-serif;
+}
+.reno-soon i,
+.reno .sp-since i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--reno-sun);
+  box-shadow: 0 0 0 3px rgba(236, 154, 27, 0.28);
+}
+.reno .sp-cta {
+  color: var(--reno-navy);
+}
+.reno .sp-cta:focus-visible {
+  outline-color: var(--reno-sun);
+}
+.reno-elsewhere a {
+  color: #ffffff;
+  text-underline-offset: 3px;
+}
+.reno-art {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  aspect-ratio: 1125 / 804;
+  background: #e9e1d2;
+}
+.reno-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.reno-art-phone {
+  display: none;
+}
+.reno .sp-kick {
+  color: var(--reno-navy);
+}
+.reno .cl-steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.reno-note {
+  margin: 0;
+  font: 500 15px/21px "Gilroy", Arial, sans-serif;
+  color: var(--cs-muted);
+}
+.reno .tpa-qa a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.reno-foot {
+  padding: 0;
+}
+@media (max-width: 1279.98px) {
+  .reno .cl-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 1023.98px) {
+  .reno-art-phone {
+    display: block;
+    margin: 0 -20px;
+    border-radius: 0;
+  }
+  .reno-art-desk {
+    display: none;
+  }
+  .reno .sp-left {
+    overflow: visible;
+  }
+}

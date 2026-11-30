@@ -16,7 +16,7 @@ import { sendCode, verifyCode } from "./authEnv";
 import { PlaceSeats, PlusSeats } from "./PlusSeats";
 import { chooseTextsRate, setTextsConsent, textsRateChosen, textsRateOn } from "../model/textsRate";
 import { TextsRateBox } from "./TextsRateBox";
-import { joinWaitlist, joinedThisVisit, onWaitlist, waitlistPreview } from "../model/waitlist";
+import { TOWN_NAMES, joinWaitlist, joinedThisVisit, onTownWaitlist, onWaitlist, waitlistPreview, type WaitlistTown } from "../model/waitlist";
 import { sendServerLead } from "../context/meta_pixel";
 import { priceHidden } from "../model/priceGate";
 import { PLACE_FOREVER_ENDS_LABEL } from "../model/campaign";
@@ -41,7 +41,7 @@ import { lockScroll } from "./scrollLock";
 /* ── The one open sheet, as a tiny store ─────────────────────────────────── */
 /* `from`: the Join that was tapped. `opener`: what had focus, to go back to.
    `over`: another pop-up's backdrop is up and hands over to this one. */
-type Open = { where: string; mode: "join" | "signin" | "waitlist"; from?: HTMLElement | null; opener?: HTMLElement | null; over?: boolean };
+type Open = { where: string; mode: "join" | "signin" | "waitlist"; from?: HTMLElement | null; opener?: HTMLElement | null; over?: boolean; town?: WaitlistTown };
 let openFrom: Open | null = null;
 const listeners = new Set<() => void>();
 const set = (next: Open | null) => {
@@ -97,22 +97,24 @@ export const openPlusCheckout = (where: string, from?: HTMLElement | null, opts?
 export const openPlusSignIn = (where: string) => set({ where, mode: "signin", opener: focused() });
 
 /** Opens the same island to join the waitlist (model/waitlist.ts): the
- *  number, the code, then they're on the list. Nothing is charged. */
-export const openPlusWaitlist = (where: string, from?: HTMLElement | null, opts?: { over?: boolean }) =>
-  set({ where, mode: "waitlist", from, opener: focused() ?? from ?? null, over: !!opts?.over });
+ *  number, the code, then they're on the list. Nothing is charged. `town`:
+ *  a town's own list (/reno), kept apart from the Blacksburg line. */
+export const openPlusWaitlist = (where: string, from?: HTMLElement | null, opts?: { over?: boolean; town?: WaitlistTown }) =>
+  set({ where, mode: "waitlist", from, opener: focused() ?? from ?? null, over: !!opts?.over, town: opts?.town });
 
 /** Mounted once near the root. */
 export function PlusCheckoutMount() {
   const open = useSyncExternalStore(subscribe, () => openFrom);
   return open ? (
     <PlusCheckoutSheet
-      key={`${open.mode}-${open.where}`}
+      key={`${open.mode}-${open.where}-${open.town ?? ""}`}
       where={open.where}
       from={open.from}
       opener={open.opener}
       over={open.over}
       signInOnly={open.mode === "signin"}
       waitlist={open.mode === "waitlist"}
+      town={open.mode === "waitlist" ? open.town : undefined}
       onClose={() => set(null)}
     />
   ) : null;
@@ -142,6 +144,7 @@ function PlusCheckoutSheet({
   over = false,
   signInOnly = false,
   waitlist = false,
+  town,
   onClose,
 }: {
   where: string;
@@ -150,6 +153,7 @@ function PlusCheckoutSheet({
   over?: boolean;
   signInOnly?: boolean;
   waitlist?: boolean;
+  town?: WaitlistTown;
   onClose: () => void;
 }) {
   const { userSession, accessToken, subscribed } = useAuth();
@@ -322,7 +326,9 @@ function PlusCheckoutSheet({
      the code were the asking. `?pckpreview=listed` shows the end on local
      dev, without signing in. */
   const meta = userSession?.user?.user_metadata as Record<string, unknown> | undefined;
-  const already = onWaitlist(meta) || joinedThisVisit();
+  /* A town's list (/reno) is its own key: the Blacksburg line doesn't count
+     for it, and a Plus member can join it too (Plus doesn't cover Reno). */
+  const already = town ? onTownWaitlist(meta, town) || joinedThisVisit(town) : onWaitlist(meta) || joinedThisVisit();
   const [listed, setListed] = useState(false);
   /* ?wlpreview (model/waitlist.ts): the sheet walks through without a text
      or a join, whoever is signed in. */
@@ -336,39 +342,40 @@ function PlusCheckoutSheet({
      A preview goes to /claim's own preview of that state. */
   const navigate = useNavigate();
   const justJoined = listed || pvListed;
+  /* A town's list has no status page yet: the page behind says it. */
   const toStatus = useCallback(() => {
-    navigate(pv ? "/claim?claimv=listed" : "/claim");
+    if (!town) navigate(pv ? "/claim?claimv=listed" : "/claim");
     close();
-  }, [navigate, pv, close]);
+  }, [navigate, pv, close, town]);
   useEffect(() => {
-    if (!justJoined) return;
+    if (!justJoined || town) return;
     const t = window.setTimeout(toStatus, 2600);
     return () => window.clearTimeout(t);
   }, [justJoined, toStatus]);
   const [joinErr, setJoinErr] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
   useEffect(() => {
-    if (!waitlist || pv || !signedIn || subscribed !== false || already || listed) return;
+    if (!waitlist || pv || !signedIn || (town ? subscribed === null : subscribed !== false) || already || listed) return;
     let live = true;
     setJoinErr(null);
     const page = typeof window !== "undefined" ? window.location.pathname : "/";
     /* Seen in PostHog when the join begins, so a join that never ends shows. */
-    track("plus_waitlist_join_started", { where });
+    track("plus_waitlist_join_started", { where, ...(town ? { town } : {}) });
     const uid = userSession?.user?.id;
     const token = accessToken;
-    void joinWaitlist(where, page).then((err) => {
+    void joinWaitlist(where, page, town).then((err) => {
       if (!live) return;
       if (err) {
         setJoinErr(err.message);
-        track("plus_waitlist_failed", { where, reason: err.reason });
+        track("plus_waitlist_failed", { where, reason: err.reason, ...(town ? { town } : {}) });
       } else {
         setListed(true);
         /* Mirrored to Meta as a Lead (context/meta_pixel.ts), with one event
            id per student so the server's copy (api/meta-lead.js) is counted
            once with it. */
-        const leadId = uid ? `wl_${uid}` : undefined;
-        track("plus_waitlist_joined", { where, page, lead_id: leadId });
-        if (leadId && token) sendServerLead(token);
+        const leadId = uid ? `${town ? `wl${town[0]}` : "wl"}_${uid}` : undefined;
+        track("plus_waitlist_joined", { where, page, lead_id: leadId, ...(town ? { town } : {}) });
+        if (leadId && token) sendServerLead(token, town);
       }
     });
     return () => {
@@ -376,12 +383,12 @@ function PlusCheckoutSheet({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [waitlist, signedIn, subscribed, already, listed, retry]);
-  const onList = waitlist && (preview === "listed" || ((listed || already) && subscribed !== true));
+  const onList = waitlist && (preview === "listed" || ((listed || already) && (!!town || subscribed !== true)));
   const body = waitlist ? (
     pv ? (
-      pvListed ? <WaitlistDone onStatus={toStatus} /> : <SignIn onStage={setSignInStage} waitlist preview onPreviewDone={() => setPvListed(true)} />
+      pvListed ? <WaitlistDone onStatus={toStatus} town={town} /> : <SignIn onStage={setSignInStage} waitlist preview onPreviewDone={() => setPvListed(true)} />
     ) : onList ? (
-      <WaitlistDone onStatus={toStatus} />
+      <WaitlistDone onStatus={toStatus} town={town} />
     ) : userSession === undefined ? null : !signedIn ? (
       <SignIn onStage={setSignInStage} waitlist />
     ) : subscribed === true ? (
@@ -420,7 +427,7 @@ function PlusCheckoutSheet({
      view from the first screen (Sam, 3 Nov 2026: polish it up to the page's
      design). */
   /* Signing in only never turns into the member screen as it closes. */
-  const done = waitlist ? (pv ? pvListed : onList || (signedIn && subscribed === true)) : !signInOnly && (preview === "done" || !!paid || subscribed === true);
+  const done = waitlist ? (pv ? pvListed : onList || (!town && signedIn && subscribed === true)) : !signInOnly && (preview === "done" || !!paid || subscribed === true);
   const step = done ? 4 : preview === "pay" ? 3 : !signedIn ? (signInStage === "phone" ? 1 : 2) : 3;
   /* Once joined, the header is the moment: a tick that draws itself and
      "You're in" (or, for someone who already was, "You're a member"), in
@@ -463,15 +470,15 @@ function PlusCheckoutSheet({
                 <h2 id="pck-title" className="pck-title" tabIndex={-1}>
                   {doneTitle}
                 </h2>
-                <p className="pck-price">{listedNow ? "We’ll text you when your spot opens." : "Your Tapin Plus membership is active."}</p>
+                <p className="pck-price">{listedNow ? (town ? `We’ll text you when Tapin Plus opens in ${TOWN_NAMES[town]}.` : "We’ll text you when your spot opens.") : "Your Tapin Plus membership is active."}</p>
               </div>
             </div>
           ) : waitlist ? (
             <div className="pck-head">
               <h2 id="pck-title" className="pck-title">
-                Join the waitlist <span className="pck-town">Blacksburg</span>
+                Join the waitlist <span className="pck-town">{town ? TOWN_NAMES[town] : "Blacksburg"}</span>
               </h2>
-              <p className="pck-price">Tapin Plus is invite only now.</p>
+              <p className="pck-price">{town ? `Tapin Plus is coming to ${TOWN_NAMES[town]}.` : "Tapin Plus is invite only now."}</p>
             </div>
           ) : signInOnly ? (
             <div className="pck-head">
@@ -1370,7 +1377,23 @@ function PhoneGlyph() {
 
 /* On the list: the done screen's plate. No "a parent can gift you Plus"
    line (Sam, 17 Nov 2026: removed). */
-function WaitlistDone({ onStatus }: { onStatus: () => void }) {
+function WaitlistDone({ onStatus, town }: { onStatus: () => void; town?: WaitlistTown }) {
+  if (town)
+    return (
+      <div className="pck-body pck-done-body" role="status">
+        <div className="pck-why">
+          <div className="plus-seats pck-seats">
+            <p className="plus-seats-line">
+              <b>You’re on the {TOWN_NAMES[town]} list</b>
+              <span>We text this number when it opens</span>
+            </p>
+          </div>
+        </div>
+        <button type="button" className="pck-cta pck-status" onClick={onStatus}>
+          Done
+        </button>
+      </div>
+    );
   return (
     <div className="pck-body pck-done-body" role="status">
       <div className="pck-why">

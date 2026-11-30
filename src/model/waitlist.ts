@@ -38,12 +38,28 @@ export const waitlistOn = (): boolean => {
 export const onWaitlist = (meta: Record<string, unknown> | undefined | null): boolean =>
   !!meta && typeof meta.waitlist_at === "string";
 
+/* ══ A TOWN'S OWN LIST (Sam, 30 Nov 2026: "let's get tapin plus reno going
+   now, plus.tapin.app/reno") ═══════════════════════════════════════════════
+   Plus isn't in Reno yet (no Reno place has a Plus perk; the one Tapin Plus
+   bundle covers Blacksburg), so /reno takes names for a Reno list. It's kept
+   on its own key, `waitlist_<town>_at`, never `waitlist_at`: that one is the
+   Blacksburg line, which /claim, the seat invites and the sale texts all
+   read, so a Reno student must never be counted in it or texted a Blacksburg
+   seat. Kiran's query for the Reno list: auth users with
+   raw_user_meta_data ? 'waitlist_reno_at', first come first served. */
+export type WaitlistTown = "reno";
+export const TOWN_NAMES: Record<WaitlistTown, string> = { reno: "Reno" };
+const townKey = (town: WaitlistTown) => `waitlist_${town}_at`;
+export const onTownWaitlist = (meta: Record<string, unknown> | undefined | null, town: WaitlistTown): boolean =>
+  !!meta && typeof meta[townKey(town)] === "string";
+
 /* This visit's join, so the page says "You're on the list" straight away,
    before the session's metadata refreshes. */
 const KEY = "tp_plus_waitlist_v1";
-export const joinedThisVisit = (): boolean => {
+const keyFor = (town?: WaitlistTown) => (town ? `${KEY}_${town}` : KEY);
+export const joinedThisVisit = (town?: WaitlistTown): boolean => {
   try {
-    return sessionStorage.getItem(KEY) === "1";
+    return sessionStorage.getItem(keyFor(town)) === "1";
   } catch {
     return false;
   }
@@ -59,20 +75,22 @@ export type JoinFailure = { message: string; reason: "timeout" | "auth" | "netwo
    plus_waitlist_joined nor plus_waitlist_failed had ever fired, so a hang
    would have been invisible; now it reports itself). */
 const JOIN_TIMEOUT_MS = 15_000;
-export async function joinWaitlist(where: string, page: string): Promise<JoinFailure | null> {
+export async function joinWaitlist(where: string, page: string, town?: WaitlistTown): Promise<JoinFailure | null> {
   try {
     const now = new Date().toISOString();
     const timeout = new Promise<"timeout">((resolve) => window.setTimeout(() => resolve("timeout"), JOIN_TIMEOUT_MS));
     const result = await Promise.race([
       supabase.auth.updateUser({
-        data: { waitlist_at: now, waitlist_where: where, waitlist_page: page, marketing_opt_in: true, marketing_opt_in_at: now },
+        data: town
+          ? { [townKey(town)]: now, [`waitlist_${town}_where`]: where, marketing_opt_in: true, marketing_opt_in_at: now }
+          : { waitlist_at: now, waitlist_where: where, waitlist_page: page, marketing_opt_in: true, marketing_opt_in_at: now },
       }),
       timeout,
     ]);
     if (result === "timeout") return { message: "We couldn’t add you just now. Try again in a moment.", reason: "timeout" };
     if (result.error) return { message: "We couldn’t add you just now. Try again in a moment.", reason: "auth" };
     try {
-      sessionStorage.setItem(KEY, "1");
+      sessionStorage.setItem(keyFor(town), "1");
     } catch {
       /* Private mode: the account still has it. */
     }
