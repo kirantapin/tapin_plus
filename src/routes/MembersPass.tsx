@@ -1,3 +1,4 @@
+import { MONTHLY_CREDIT_NAMES } from "../model/monthlyCredit";
 import { useLayoutEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { asset } from "../asset";
@@ -39,15 +40,15 @@ export function useFour(): string | null {
 }
 
 const BENEFITS = [
-  { big: `Get $${CREDIT}`, rest: "to spend at each spot, every month. No minimum." },
-  { big: `Earn $${CREDIT} back`, rest: "every week when you spend $10." },
+  { big: `Get $${CREDIT}`, rest: `every month at ${MONTHLY_CREDIT_NAMES}. No minimum.` },
+  { big: `Earn $${CREDIT} back`, rest: "every week when you spend $10, at every Plus spot." },
   { big: `Save ${PERCENT}%`, rest: "on your other orders, once a day." },
   { big: "Points", rest: "on everything." },
 ];
 /* The same, in a parent's words (their student's Plus). */
 const BENEFITS_THEY = [
-  { big: `Get $${CREDIT}`, rest: "to spend at each spot, every month. No minimum." },
-  { big: `Earn $${CREDIT} back`, rest: "every week when they spend $10." },
+  { big: `Get $${CREDIT}`, rest: `every month at ${MONTHLY_CREDIT_NAMES}. No minimum.` },
+  { big: `Earn $${CREDIT} back`, rest: "every week when they spend $10, at every Plus spot." },
   { big: `Save ${PERCENT}%`, rest: "on their other orders, once a day." },
   { big: "Points", rest: "on everything." },
 ];

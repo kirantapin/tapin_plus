@@ -1,4 +1,4 @@
-import { PLACES } from "../routes/parents_kit";
+import { MONTHLY_CREDIT_TOTAL } from "../model/monthlyCredit";
 
 /* ══ THE WELCOME OFFER IN THE HEADER (Sam, 9 Nov 2026) ══════════════════════
    One callout under the headline on plus.tapin.app and /parents ("wouldn't it
@@ -9,13 +9,12 @@ import { PLACES } from "../routes/parents_kit";
    The $25 is the offer itself now, not a welcome bonus (Sam, 9 Nov 2026,
    reworking the offer: "$5 monthly credit at each spot ... with no minimum
    spend"; "the idea is that it's the primary offer now not just a welcome
-   bonus"): $5 at each of the five places, every month. The same words on
+   bonus"): $5 at each of three places, every month (model/monthlyCredit.ts). The same words on
    both pages, so `they` is kept for the callers and changes nothing. */
 export function WelcomeCallout(_: { they?: boolean }) {
-  const total = `$${PLACES.length * 5}`;
   return (
     <p className="wc" data-wc="1" data-ph-show="">
-      <b className="tnum">{total}</b>
+      <b className="tnum">{MONTHLY_CREDIT_TOTAL}</b>
       <span>in credit every month</span>
     </p>
   );

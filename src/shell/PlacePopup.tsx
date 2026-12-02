@@ -8,6 +8,7 @@ import { slideAway } from "./sheetMotion";
 import { litePlace } from "../model/lite";
 import { LiteMark } from "./LiteMark";
 import { LiveRow } from "./LiveSoon";
+import { hasMonthlyCredit } from "../model/monthlyCredit";
 
 /* ══ ONE PLACE, WHAT PLUS DOES THERE (Sam, 4 Nov 2026: "when people click on
    these merchant cards, there should be a small merchant pop up for each that
@@ -211,10 +212,10 @@ export default function PlacePopup({
           <ul className="pp-rows">
             <li>
               <span className="pp-ico pp-ico-money tnum" aria-hidden="true">
-                $5
+                {hasMonthlyCredit(place.id) ? "$5" : "%"}
               </span>
               <span>
-                <b>$5 credit a month, then 15% off daily</b>
+                <b>{hasMonthlyCredit(place.id) ? "$5 credit a month, then 15% off daily" : "15% off daily"}</b>
                 <span>On anything but alcohol</span>
               </span>
             </li>

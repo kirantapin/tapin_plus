@@ -1,3 +1,4 @@
+import { MONTHLY_CREDIT_SPOTS, MONTHLY_CREDIT_TOTAL } from "../model/monthlyCredit";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
@@ -735,12 +736,12 @@ function SignIn({
       <li>
         <span className="pck-ico pck-ico-money pck-ico-wide tnum" aria-hidden="true">$5</span>
         {/* Get $5 · Earn $5 · Save 15% (Sam, 10 Nov 2026), each one line. */}
-        <b>Get $5 to spend at each spot, every month</b>
+        <b>Get $5 a month at each of {MONTHLY_CREDIT_SPOTS} spots</b>
       </li>
       {/* Get $5 · Earn $5 · Save 15% (Sam, 10 Nov 2026). */}
       <li>
         <span className="pck-ico pck-ico-money pck-ico-wide tnum" aria-hidden="true">$5</span>
-        <b>Earn $5 back every week on $10+</b>
+        <b>Earn $5 back every week on $10+, at all 5</b>
       </li>
       <li>
         <span className="pck-ico pck-ico-money pck-ico-wide tnum" aria-hidden="true">15%</span>
@@ -1194,7 +1195,7 @@ function Review({
           Save about <b>$60</b> a month with Plus
         </p>
         <ul className="pck-sum-list tnum">
-          <li>$25 to spend right after you join</li>
+          <li>{MONTHLY_CREDIT_TOTAL} to spend right after you join</li>
           {/* Said before Pay (Sam, 25 Nov 2026: "at checkout they should see
               that they'll get a link to download the app right after to start
               using their benefits"); the paid screen says it was sent. */}
