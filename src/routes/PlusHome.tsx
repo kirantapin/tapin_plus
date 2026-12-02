@@ -10,7 +10,7 @@ import { MEMBERS_LINE } from "../model/proof";
 import { PLUS_NEXT_PRICE, PLUS_SEAT_CAP, placeSeatCap, plusSeatLine } from "../model/seats";
 import { useMedia } from "../shell/useMedia";
 import { CheckoutPhone, HowPhone, ProofTurn, UnderOffer, Voices } from "./parents_sections";
-import { MONTHLY_CREDIT_NAMES, MONTHLY_CREDIT_TOTAL, WEEKLY_ONLY_NAMES, hasMonthlyCredit } from "../model/monthlyCredit";
+import { MONTHLY_CREDIT_NAMES, MONTHLY_CREDIT_SPOTS, MONTHLY_CREDIT_TOTAL, WEEKLY_ONLY_NAMES, hasMonthlyCredit } from "../model/monthlyCredit";
 import { PLACES as KIT_PLACES, VISITS, placeMonth, placeOrders } from "./parents_kit";
 import { PlusSeats, usePlaceSeats, usePlusSeats } from "../shell/PlusSeats";
 import { OfferVersion, offerVersion } from "../shell/OfferVersions";
@@ -308,15 +308,21 @@ const placeFaq = (MONTHLY: string, name: string, placeId: string): ReadonlyArray
   },
   {
     q: "When do I get my credit?",
-    a: `Right away. The moment you join, $${CREDIT} credit is added at ${name}, ready to use in the Tapin app. It comes back every month you’re a member.`,
+    a: hasMonthlyCredit(placeId)
+      ? `Right away. The moment you join, $${CREDIT} credit is added at ${name}, ready to use in the Tapin app. It comes back every month you’re a member.`
+      : `As soon as you spend $10 at ${name} on food and non-alcoholic drinks: that earns $${CREDIT} back, once a week. You also get $${CREDIT} credit right away at each of ${MONTHLY_CREDIT_NAMES}, every month, on eligible items.`,
   },
   {
     q: "Does my credit roll over? Can I use it with the 15%?",
-    a: `No to both. Your $${CREDIT} at ${name} resets every month, so use it that month. And it’s one per order: your credit on one, then ${PERCENT}% off the others.`,
+    a: hasMonthlyCredit(placeId)
+      ? `No to both. Your $${CREDIT} at ${name} resets every month, so use it that month. And it’s one per order: your credit on one, then ${PERCENT}% off the others.`
+      : `It’s one per order: your credit on one, ${PERCENT}% off on another. The monthly $${CREDIT} at ${MONTHLY_CREDIT_NAMES} resets every month, so use it that month.`,
   },
   {
     q: "How often can I use it?",
-    a: `$${CREDIT} credit at ${name} every month on eligible items, with no minimum spend, there from the moment you join. Then ${PERCENT}% off your other orders, once a day.`,
+    a: hasMonthlyCredit(placeId)
+      ? `$${CREDIT} credit at ${name} every month on eligible items, with no minimum spend, there from the moment you join. Then ${PERCENT}% off your other orders, once a day.`
+      : `$${CREDIT} back at ${name} every week you spend $10 on food and non-alcoholic drinks. Then ${PERCENT}% off your other orders, once a day.`,
   },
   {
     q: "What does it work on?",
@@ -386,12 +392,12 @@ export const faqFor = (MONTHLY: string, held = false): ReadonlyArray<{ q: string
        to reflect that the $5 credit is added to someones account
        immediately"). */
     q: "When do I get my credit?",
-    a: `Right away. The moment you join, $${CREDIT} credit is added at each of ${MONTHLY_CREDIT_NAMES}, ${MONTHLY_CREDIT_TOTAL} in all, ready to use in the Tapin app. It comes back every month you’re a member. At ${WEEKLY_ONLY_NAMES}, you earn $${CREDIT} back every week you spend $10.`,
+    a: `Right away. The moment you join, $${CREDIT} credit is added at each of ${MONTHLY_CREDIT_NAMES}, ${MONTHLY_CREDIT_TOTAL} in all, ready to use on eligible items in the Tapin app. It comes back every month you’re a member. At ${WEEKLY_ONLY_NAMES}, you earn $${CREDIT} back every week you spend $10.`,
   },
   {
     /* The rule is the same at every bar, not just The Burg (Sam, 4 Nov 2026). */
     q: "Are the bars included? How does credit work there?",
-    a: `Yes. At The Burg, The Milk Parlor and Olaika, order on Tapin and show your phone. Your $${CREDIT} credit and the ${PERCENT}% go on anything but alcohol. Everything you order earns points, which you can trade for rewards.`,
+    a: `Yes. At The Burg, The Milk Parlor and Olaika, order on Tapin and show your phone. Your monthly $${CREDIT} goes on eligible items, and the ${PERCENT}% on anything but alcohol. Everything you order earns points, which you can trade for rewards.`,
   },
   {
     /* The monthly credit (Sam, 9 Nov 2026): "they don't stack, and credit
@@ -402,7 +408,7 @@ export const faqFor = (MONTHLY: string, held = false): ReadonlyArray<{ q: string
   {
     /* Get $5 · Earn $5 · Save 15% (Sam, 10 Nov 2026). */
     q: "How does it work?",
-    a: `Get $${CREDIT} to spend at each of ${MONTHLY_CREDIT_NAMES} every month, with no minimum spend, there from the moment you join. Earn $${CREDIT} back every week when you spend $10 on food and non-alcoholic drinks, at all ${PLACES.length} Plus places. Save ${PERCENT}% on your other orders, every day.`,
+    a: `Get $${CREDIT} to spend at each of ${MONTHLY_CREDIT_NAMES} every month on eligible items, with no minimum spend, there from the moment you join. Earn $${CREDIT} back every week when you spend $10 on food and non-alcoholic drinks, at all ${PLACES.length} Plus places. Save ${PERCENT}% on your other orders, every day.`,
   },
   {
     q: "What does it work on?",
@@ -563,8 +569,8 @@ const SPENDS = [30, 50, 75, 100] as const;
 const POINTS_PER_DOLLAR_PAID = 10;
 const POINTS_PER_DOLLAR_VALUE = 100;
 const cents = (n: number) => Math.round(n * 100) / 100;
-function spendSaves(spend: number) {
-  const credit = Math.min(CREDIT, spend);
+function spendSaves(spend: number, monthly: boolean) {
+  const credit = monthly ? Math.min(CREDIT, spend) : 0;
   const weeks = Math.min(4, Math.floor(spend / 10));
   const back = Math.min(weeks * CREDIT, Math.max(0, spend - credit));
   const rest = Math.max(0, spend - credit - back);
@@ -589,7 +595,7 @@ function SpendSaves({ placeId, name }: { placeId: string; name: string }) {
     if (reducedMotion()) return;
     fig.current?.animate?.([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "cubic-bezier(.22,1,.36,1)" });
   }, [spend]);
-  const s = spendSaves(spend);
+  const s = spendSaves(spend, hasMonthlyCredit(placeId));
   const parts = [
     { key: "credit", amount: s.credit, label: `$${CREDIT} credit, every month` },
     { key: "back", amount: s.back, label: `$${CREDIT} back, ${s.weeks} ${s.weeks === 1 ? "week" : "weeks"} you spend $10` },
@@ -725,7 +731,7 @@ function PlaceMath({
   );
   const how = (
     <p className="tpa-math-then tnum">
-      {v.visits} visits a month for {m.what} ({money(m.price)}): your ${CREDIT} credit on one, {PERCENT}% off the other {v.visits - 1}.
+      {v.visits} visits a month for {m.what} ({money(m.price)}): {hasMonthlyCredit(placeId) ? `your $${CREDIT} credit on one, ${PERCENT}% off the other ${v.visits - 1}` : `${PERCENT}% off each`}.
     </p>
   );
   const saved = (
@@ -803,7 +809,7 @@ function PlaceMath({
         </p>
       </div>
       <p className="tpa-math-then tnum">
-        {v.visits} visits a month for {m.what} ({money(m.price)}): your ${CREDIT} credit on one, {PERCENT}% off the other {v.visits - 1}. {forever ? `${first} a month for as long as you stay a member.` : `After the first month, ${monthly} a month.`}
+        {v.visits} visits a month for {m.what} ({money(m.price)}): {hasMonthlyCredit(placeId) ? `your $${CREDIT} credit on one, ${PERCENT}% off the other ${v.visits - 1}` : `${PERCENT}% off each`}. {forever ? `${first} a month for as long as you stay a member.` : `After the first month, ${monthly} a month.`}
       </p>
     </>
   );
@@ -1525,7 +1531,11 @@ export default function PlusHome({ placeId, bandSrc, bandPos, group }: { placeId
                 <h1 className="tpu-h1">Tapin Plus is<br />invite only&nbsp;now</h1>
                 <p className="tpu-sub">
                   {place ? (
-                    <>${CREDIT} credit every month at {place.name} and {PLACES.length - 1} more Blacksburg spots, plus {PERCENT}% off. Join the waitlist to get&nbsp;in.</>
+                    hasMonthlyCredit(place.id) ? (
+                      <>${CREDIT} credit every month at {place.name} and {MONTHLY_CREDIT_SPOTS - 1} more Blacksburg spots, plus {PERCENT}% off. Join the waitlist to get&nbsp;in.</>
+                    ) : (
+                      <>${CREDIT} back every week you spend $10 at {place.name} and {PLACES.length - 1} more Blacksburg spots, plus {PERCENT}% off. Join the waitlist to get&nbsp;in.</>
+                    )
                   ) : (
                     <>One membership for all your favorites in Blacksburg. Join the waitlist to get&nbsp;in.</>
                   )}
@@ -1592,7 +1602,7 @@ export default function PlusHome({ placeId, bandSrc, bandPos, group }: { placeId
                 invite={invite}
                 free={free}
                 line={`${firstMonthLine(price)} of Tapin Plus`}
-                h1={wwHero?.h1 ?? `$${CREDIT} credit every month at ${PLACES.length} Blacksburg spots`}
+                h1={wwHero?.h1 ?? `$${CREDIT} credit every month at ${MONTHLY_CREDIT_SPOTS} Blacksburg spots`}
                 strip={wwHero?.strip ?? "First month free"}
               />
             ) : group && !place ? (
@@ -1618,7 +1628,8 @@ export default function PlusHome({ placeId, bandSrc, bandPos, group }: { placeId
                     $5 back. The opening card under it says how. */}
                 {member ? null : (
                   <p className="wc" data-wc="1" data-ph-show="">
-                    <b className="tnum">${CREDIT * 5}</b>
+                    {/* Four weeks' $5 back alone where there's no monthly $5 (2 Dec 2026). */}
+                    <b className="tnum">${CREDIT * (hasMonthlyCredit(place.id) ? 5 : 4)}</b>
                     <span>in credit every month</span>
                   </p>
                 )}
@@ -1634,7 +1645,7 @@ export default function PlusHome({ placeId, bandSrc, bandPos, group }: { placeId
                       header: "what's good with this header??"): what they
                       have, not the pitch. The monthly $5 at each place. */}
                   {memberHome ? (
-                    <>Your ${CREDIT} credit is waiting at {PLACES.length} Blacksburg&nbsp;spots</>
+                    <>Your ${CREDIT} credit is waiting at {MONTHLY_CREDIT_SPOTS} Blacksburg&nbsp;spots</>
                   ) : (
                     <>${CREDIT} credit at {PLACES.length} Blacksburg spots, every&nbsp;week</>
                   )}
@@ -1704,7 +1715,7 @@ export default function PlusHome({ placeId, bandSrc, bandPos, group }: { placeId
                 )}
               </>
             ) : hero === "0" ? (
-              <h1>${CREDIT} credit at every place you already go in Blacksburg</h1>
+              <h1>${CREDIT} back every week at every place you already go in Blacksburg</h1>
             ) : HERO_LINES[hero] ? (
               /* Round 3 of the hero test (model/heroTest.ts). */
               <>
@@ -1727,7 +1738,7 @@ export default function PlusHome({ placeId, bandSrc, bandPos, group }: { placeId
                 {/* The headline alone (Sam, 4 Nov 2026: "there's so much text
                     now"; "still busy, maybe it belongs in it's own container
                     above 'how it works'"). The Promise is that container. */}
-                <h1>${CREDIT} credit every month at {PLACES.length} Blacksburg spots</h1>
+                <h1>${CREDIT} credit every month at {MONTHLY_CREDIT_SPOTS} Blacksburg spots</h1>
               </>
             ) : (
               <>
@@ -1973,10 +1984,10 @@ export default function PlusHome({ placeId, bandSrc, bandPos, group }: { placeId
                     15% every day, stacked beside the price. */}
                 <h2 className="tpa-h2 tpa-math-h">
                   {free ? (
-                    <>A free month, with ${PLACES.length * CREDIT} and {PERCENT}%&nbsp;off</>
+                    <>A free month, with {MONTHLY_CREDIT_TOTAL} and {PERCENT}%&nbsp;off</>
                   ) : (
                     <>
-                      {FIRST_MONTH} turns into ${PLACES.length * CREDIT} and {PERCENT}%&nbsp;off
+                      {FIRST_MONTH} turns into {MONTHLY_CREDIT_TOTAL} and {PERCENT}%&nbsp;off
                     </>
                   )}
                 </h2>
@@ -1990,7 +2001,7 @@ export default function PlusHome({ placeId, bandSrc, bandPos, group }: { placeId
                   </svg>
                   <div className="tpa-math-gets">
                     <p className="tpa-math-get">
-                      <b className="tnum">${PLACES.length * CREDIT}</b>
+                      <b className="tnum">{MONTHLY_CREDIT_TOTAL}</b>
                       <span>every month</span>
                     </p>
                     <p className="tpa-math-get">
@@ -2000,7 +2011,7 @@ export default function PlusHome({ placeId, bandSrc, bandPos, group }: { placeId
                   </div>
                 </div>
                 <p className="tpa-math-then tnum">
-                  ${CREDIT} at each of the {PLACES.length} spots every month, no minimum spend, then {PERCENT}% off your other orders there, once a day. After the first month, {MONTHLY} a&nbsp;month.
+                  ${CREDIT} each at {MONTHLY_CREDIT_NAMES} every month, no minimum spend, then {PERCENT}% off your other orders at all {PLACES.length} spots, once a day. After the first month, {MONTHLY} a&nbsp;month.
                 </p>
             </>
             )}
@@ -2220,13 +2231,16 @@ export default function PlusHome({ placeId, bandSrc, bandPos, group }: { placeId
           <p>
             {place ? (
               <>
-                ${CREDIT} credit every month at {place.name} on eligible items, no minimum spend; it resets each month and doesn’t roll over. Then {PERCENT}% off your other
+                {hasMonthlyCredit(place.id)
+                  ? `$${CREDIT} credit every month at ${place.name} on eligible items, no minimum spend; it resets each month and doesn’t roll over.`
+                  : `Earn $${CREDIT} back every week at ${place.name} when you spend $10 on food and non-alcoholic drinks.`}{" "}
+                Then {PERCENT}% off your other
                 orders, once a day.
               </>
             ) : (
               <>
-                Get ${CREDIT} credit every month at each place, no minimum spend; it resets each month and doesn’t roll over. Earn ${CREDIT} back every week
-                when you spend $10 on food and non-alcoholic drinks. Save {PERCENT}% on your other orders, every day.
+                Get ${CREDIT} credit every month at each of {MONTHLY_CREDIT_NAMES} on eligible items, no minimum spend; it resets each month and doesn’t roll over. Earn ${CREDIT} back every week
+                at each Plus place when you spend $10 on food and non-alcoholic drinks. Save {PERCENT}% on your other orders, every day.
               </>
             )}{" "}
             One per order: credit or {PERCENT}% off, not both. Credit and {PERCENT}% off don’t go toward alcohol. Cancel anytime.

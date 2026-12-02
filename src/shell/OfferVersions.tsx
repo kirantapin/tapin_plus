@@ -1,3 +1,4 @@
+import { MONTHLY_CREDIT_NAMES, MONTHLY_CREDIT_TOTAL, hasMonthlyCredit } from "../model/monthlyCredit";
 import type { ReactNode } from "react";
 import { CREDIT, PERCENT, PLACES } from "../routes/parents_kit";
 import { Clock } from "./WelcomeOffer";
@@ -99,20 +100,20 @@ export function PayGet({
 /** C's "You get" row on its own: the $25 a month, then Earn $5 back and
  *  Save 15%. The waitlist card shows it with no "You pay" (17 Nov 2026). */
 export function YouGet({ they = false }: { they?: boolean }) {
-  const total = `$${PLACES.length * CREDIT}`;
+  const total = MONTHLY_CREDIT_TOTAL;
   return (
     <div className="ov-c-row ov-c-get">
       <span>{they ? "They get" : "You get"}</span>
       <b className="tnum">{total}</b>
       <small className="tnum">
-        to spend every month, ${CREDIT} at each spot
+        to spend every month, ${CREDIT} each at {MONTHLY_CREDIT_NAMES}
       </small>
       {/* Then the other two rungs (Sam, 10 Nov 2026: Get $5 · Earn $5 ·
           Save 15%). */}
       <ul className="ov-c-more tnum">
         <li>
           <Coin />
-          Earn ${CREDIT} back every week on $10+
+          Earn ${CREDIT} back every week on $10+, at all 5
         </li>
         <li>
           <Percent />
@@ -472,7 +473,7 @@ export function OfferVersion({
   /** The texts rate's full price, struck. */
   was?: string;
 }) {
-  const total = `$${PLACES.length * CREDIT}`;
+  const total = MONTHLY_CREDIT_TOTAL;
   if (v === "a") {
     return (
       <div className="ov ov-a" data-ph-show="">
@@ -483,7 +484,7 @@ export function OfferVersion({
             <p>
               <b className="tnum">{total} in credit</b>
               <span className="tnum">
-                ${CREDIT} at each of the {PLACES.length} spots, no minimum
+                ${CREDIT} each at {MONTHLY_CREDIT_NAMES}
               </span>
             </p>
           </li>
@@ -517,7 +518,7 @@ export function OfferVersion({
           {total} in credit for {first}
         </h2>
         <ul className="ov-b-rows">
-          {PLACES.map((p) => (
+          {PLACES.filter((p) => hasMonthlyCredit(p.id)).map((p) => (
             <li key={p.id}>
               <img src={p.logo} alt="" width="32" height="32" decoding="async" loading="lazy" />
               <span>{p.name}</span>

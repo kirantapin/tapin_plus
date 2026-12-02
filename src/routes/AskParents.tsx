@@ -26,7 +26,7 @@ import { FlatMark } from "./parents_kit";
 const STEPS = [
   { h: "We text your parent", p: "Once, with your first name and a link to send you Plus." },
   { h: "They send it with a note", p: "Your parent pays on plus.tapin.app/parents and writes you a note." },
-  { h: "You get a text", p: "Open it, and your Plus is on: $25 to spend at Blacksburg spots every month." },
+  { h: "You get a text", p: "Open it, and your Plus is on: $15 to spend at Blacksburg spots every month." },
 ];
 
 export default function AskParents() {

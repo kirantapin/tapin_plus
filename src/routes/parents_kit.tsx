@@ -1,3 +1,4 @@
+import { hasMonthlyCredit } from "../model/monthlyCredit";
 import type { ReactNode } from "react";
 import { asset } from "../asset";
 import { venues } from "../model/content";
@@ -177,7 +178,8 @@ const PLACE_ORDERS: Record<string, PlaceOrderDef[]> = {
      show points for all of them as well"). */
   coffeeholicsva: [
     /* California Club, $12. */
-    { ids: ["coffeeholicsva-160-35"], kind: "credit" },
+    /* No monthly $5 here (model/monthlyCredit.ts): the weekly $5 back. */
+    { ids: ["coffeeholicsva-160-35"], kind: "back" },
     /* Cappuccino and Butter Croissant, $7.75. */
     { ids: ["coffeeholicsva-157-37", "coffeeholicsva-163-33"], kind: "percent" },
     /* The turkey melt, $12 (by id: its name trips scripts/guards.py, as
@@ -259,7 +261,7 @@ export function placeMonth(placeId: string): { what: string; price: number; save
   return {
     what: found.map((i) => `a ${i.name.toLowerCase()}`).join(" and "),
     price,
-    save: (visits) => Math.round((Math.min(CREDIT, price) + Math.max(0, visits - 1) * each) * 100) / 100,
+    save: (visits) => Math.round((hasMonthlyCredit(placeId) ? Math.min(CREDIT, price) + Math.max(0, visits - 1) * each : visits * each) * 100) / 100,
   };
 }
 export const reducedMotion = () =>

@@ -71,7 +71,7 @@ export function buildSlides(spend: number) {
          slide should show the $5 credit to spend at each spot"): what you
          get, before what it's worth to you. */
       id: "monthly",
-      headline: "$5 to spend at each spot, every month",
+      headline: "$5 to spend at each of 3 spots, every month",
       line: "No minimum spend. It resets each month, so use it.",
       tag: null,
       hold: false,

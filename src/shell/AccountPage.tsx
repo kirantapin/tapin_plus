@@ -1,3 +1,4 @@
+import { MONTHLY_CREDIT_NAMES, hasMonthlyCredit } from "../model/monthlyCredit";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { asset } from "../asset";
@@ -180,8 +181,8 @@ export function AppPanel({ where, signIn, they = false }: { where: string; signI
               <span>{d === "android" ? "On the web for Android" : "Free on the App Store"}</span>
             </p>
           </div>
-          <ul className="acc-app-spots" aria-label={`$${CREDIT} credit at each of ${PLACES.length} spots, every month`}>
-            {PLACES.map((p) => (
+          <ul className="acc-app-spots" aria-label={`$${CREDIT} credit every month at ${MONTHLY_CREDIT_NAMES}`}>
+            {PLACES.filter((p) => hasMonthlyCredit(p.id)).map((p) => (
               <li key={p.id}>
                 <img src={p.logo} alt="" width="44" height="44" decoding="async" loading="lazy" />
                 <b className="tnum" aria-hidden="true">
@@ -192,7 +193,10 @@ export function AppPanel({ where, signIn, they = false }: { where: string; signI
           </ul>
           <ul className="acc-app-perks">
             <li>
-              <b className="tnum">${CREDIT} credit</b> at each spot, every month
+              <b className="tnum">${CREDIT} credit</b> at each of these, every month
+            </li>
+            <li>
+              <b className="tnum">${CREDIT} back</b> at all {PLACES.length} spots, every week {they ? "they spend" : "you spend"} $10
             </li>
             <li>
               <b className="tnum">{PERCENT}% off</b> {they ? "their" : "your"} other orders, once a day

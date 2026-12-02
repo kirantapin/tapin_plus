@@ -177,7 +177,7 @@ export function DeskReels({ note }: { note: string }) {
       <div className="dk-tile dk-tile-get">
         <small>You get</small>
         <b aria-label={MONTHLY_CREDIT_TOTAL}>{roll ? <Reel text={MONTHLY_CREDIT_TOTAL} delay={0.25} round={round} /> : MONTHLY_CREDIT_TOTAL}</b>
-        <span>every month, $5 each at {MONTHLY_CREDIT_NAMES}</span>
+        <span>every month, $5 each at {MONTHLY_CREDIT_NAMES}, on eligible items</span>
       </div>
       <div className="dk-tile dk-tile-dark">
         <small>You save about*</small>
