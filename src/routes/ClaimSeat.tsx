@@ -16,6 +16,7 @@ import {
   skipSaleOn,
   backInLine,
   claimPreview,
+  hasClaimLink,
   inWaitlistSale,
   markSaleClaim,
   readInvite,
@@ -51,7 +52,7 @@ import { useMedia } from "../shell/useMedia";
 
 const HOUR = 3_600_000;
 
-type State = { kind: "loading" } | { kind: "out" } | { kind: "member" } | { kind: "claimed" } | { kind: "open"; invite: SeatInvite } | { kind: "sale"; endsMs: number } | { kind: "ended" } | { kind: "listed"; since?: number; back?: boolean } | { kind: "none" };
+type State = { kind: "loading" } | { kind: "out" } | { kind: "member" } | { kind: "claimed" } | { kind: "open"; invite: SeatInvite } | { kind: "sale"; endsMs: number; listed: boolean } | { kind: "ended" } | { kind: "listed"; since?: number; back?: boolean } | { kind: "none" };
 
 const PREVIEW_ENDS = Date.now() + (CLAIM_HOURS * HOUR - 61_000);
 
@@ -79,7 +80,7 @@ function useClaimState(preview: ClaimPreview | null): [State, () => void] {
     if (preview === "open") return [endedNow ? { kind: "ended" } : { kind: "open", invite: { openedMs: PREVIEW_ENDS - CLAIM_HOURS * HOUR, endsMs: PREVIEW_ENDS } }, onEnd];
     if (preview === "listed") return [{ kind: "listed", since: Date.now() }, onEnd];
     if (preview === "back") return [{ kind: "listed", since: BLACK_FRIDAY_CLOSE, back: true }, onEnd];
-    if (preview === "sale") return [waitlistSaleOn() ? { kind: "sale", endsMs: WAITLIST_SALE_ENDS } : { kind: "listed", since: BLACK_FRIDAY_CLOSE, back: true }, onEnd];
+    if (preview === "sale") return [waitlistSaleOn() ? { kind: "sale", endsMs: WAITLIST_SALE_ENDS, listed: true } : { kind: "listed", since: BLACK_FRIDAY_CLOSE, back: true }, onEnd];
     return [{ kind: preview } as State, onEnd];
   }
   if (userSession === undefined) return [{ kind: "loading" }, onEnd];
@@ -89,10 +90,12 @@ function useClaimState(preview: ClaimPreview | null): [State, () => void] {
   /* A member who came by a seat has just claimed it (or claimed it before):
      the moment, then the way to the app. Any other member: their pass. */
   if (subscribed === true) return [invite || saleClaimHere() ? { kind: "claimed" } : { kind: "member" }, onEnd];
+  /* Anyone with the claim link gets the waitlist's price (Sam, 2 Dec 2026). */
+  if (waitlistSaleOn() && hasClaimLink()) return [{ kind: "sale", endsMs: WAITLIST_SALE_ENDS, listed: onWaitlist(fresh.user) }, onEnd];
   if (invite && invite.endsMs > Date.now() && !endedNow) return [{ kind: "open", invite }, onEnd];
   if (invite) return [{ kind: "ended" }, onEnd];
   /* The waitlist's price, for those on the list (model/claim.ts). */
-  if (waitlistSaleOn() && inWaitlistSale(fresh.user)) return [{ kind: "sale", endsMs: WAITLIST_SALE_ENDS }, onEnd];
+  if (waitlistSaleOn() && inWaitlistSale(fresh.user)) return [{ kind: "sale", endsMs: WAITLIST_SALE_ENDS, listed: true }, onEnd];
   if (onWaitlist(fresh.user)) {
     /* On the list before the close and didn't buy: back of the line. */
     const back = backInLine(fresh.user);
@@ -293,7 +296,7 @@ export function Questions({ member = false, sale = false }: { member?: boolean; 
     ...(sale
       ? [{
           q: "Who gets this price?",
-          a: `Everyone who was on the waitlist as of 2pm Eastern on Wednesday, December 2. It’s ${WAITLIST_SALE_PRICE} a month for life, discounted from ${WAITLIST_SALE_WAS}, until ${WAITLIST_SALE_ENDS_TEXT}. Claim it in time and your price is locked in for as long as you’re a member, even as more places join. You’ll see it before you pay. Cancel anytime in the Tapin app.`,
+          a: `${hasClaimLink() ? "Anyone with this link." : "Everyone who was on the waitlist as of 2pm Eastern on Wednesday, December 2."} It’s ${WAITLIST_SALE_PRICE} a month for life, discounted from ${WAITLIST_SALE_WAS}, until ${WAITLIST_SALE_ENDS_TEXT}. Claim it in time and your price is locked in for as long as you’re a member, even as more places join. You’ll see it before you pay. Cancel anytime in the Tapin app.`,
         }]
       : []),
     /* A member has claimed already: nothing to explain about claiming. */
@@ -769,7 +772,8 @@ function Split({ copy }: { copy: SplitCopy }) {
 }
 
 /* A texted link's own code (?claim=aAJ29fk, Sam, 2 Dec 2026): says which link
-   was opened. It opens nothing; the account's place on the list does. */
+   was opened. The current one opens the waitlist's price
+   (hasClaimLink, model/claim.ts). */
 const claimCode = (): string | null => {
   const c = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("claim");
   return c && /^[A-Za-z0-9]{5,12}$/.test(c) ? c : null;
@@ -793,8 +797,8 @@ export default function ClaimSeat() {
      $4.99 for life discounted from $7.99"). Signed out, the live price isn't
      theirs yet, so only the header says it. */
   setPriceHidden((sale && kind === "out") || (!sale && skipSaleOn() && kind !== "open" && kind !== "loading"));
-  /* The waitlist's price applies only once they've signed in and are on the
-     list. Everyone else here gets the ordinary price; the page's policy goes
+  /* The waitlist's price applies only once they've signed in, and are on the
+     list or came by the claim link. Everyone else here gets the ordinary price; the page's policy goes
      (model/pagePolicy.ts). */
   useLayoutEffect(() => {
     if (kind === "loading" || kind === "member" || kind === "claimed") return;
@@ -857,7 +861,7 @@ export default function ClaimSeat() {
             proof: true,
             price: true,
             since: roundSeatsLine,
-            title: "You’re off the waitlist.",
+            title: state.listed ? "You’re off the waitlist." : "Claim your seat.",
             lede: `Join by ${WAITLIST_SALE_ENDS_TEXT}, and your price is locked in for life.`,
             fine: "Cancel anytime in the Tapin app.",
             up: true,
@@ -931,9 +935,11 @@ export default function ClaimSeat() {
           proof: true,
           price: true,
           since: roundSeatsLine,
-          title: "You’re off the waitlist.",
-          lede: `Sign in with the number you joined the waitlist with and claim this price by ${WAITLIST_SALE_ENDS_TEXT}.`,
-          fine: "For everyone on the waitlist as of 2pm Eastern on December 2.",
+          title: hasClaimLink() ? "Claim your seat." : "You’re off the waitlist.",
+          lede: hasClaimLink()
+            ? `Sign in with your phone number and claim this price by ${WAITLIST_SALE_ENDS_TEXT}.`
+            : `Sign in with the number you joined the waitlist with and claim this price by ${WAITLIST_SALE_ENDS_TEXT}.`,
+          fine: hasClaimLink() ? undefined : "For everyone on the waitlist as of 2pm Eastern on December 2.",
           up: true,
           act,
           popupCta: "Sign in to claim",

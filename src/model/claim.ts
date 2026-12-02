@@ -87,7 +87,7 @@ export const WAITLIST_SALE_WAS = "$7.99";
    analytics don't show them. A count Sam gave, as of 2 Dec: change it by hand
    as seats go (a purchase here lowers it too), never by a schedule. */
 export const ROUND_SEATS = 25;
-export const ROUND_SEATS_LEFT = 14;
+export const ROUND_SEATS_LEFT = 13; // 14, less the 2:51pm sale on 2 Dec
 export const roundSeatsLine = `${ROUND_SEATS_LEFT} of ${ROUND_SEATS} seats left`;
 /** The first close, which the back of the line is counted from. */
 export const BLACK_FRIDAY_CLOSE = Date.UTC(2026, 10, 28, 4, 59, 0); // Fri 27 Nov, 11:59pm EST
@@ -107,6 +107,26 @@ export const waitlistSaleOn = (): boolean => Date.now() < WAITLIST_SALE_ENDS;
 export const skipSaleOn = (now = Date.now()): boolean => now < VIP_ENDS_MS;
 
 export const REQUEUED_AT = "waitlist_requeued_at";
+
+/* ANYONE WITH THE LINK (Sam, 2 Dec 2026: "we can just let anyone with the
+   claim link, claim their seat"): the link's code opens the offer, on the
+   waitlist or not. Kept for the tab, so signing in or a reload doesn't lose
+   it. /claim without the code is as before. */
+const CLAIM_LINK = "KTbkFW8";
+const LINK_KEY = "tp_claim_link_v1";
+let linkHere = false;
+export function hasClaimLink(): boolean {
+  if (typeof window === "undefined") return false;
+  if (linkHere) return true;
+  linkHere = new URLSearchParams(window.location.search).get("claim") === CLAIM_LINK;
+  try {
+    if (linkHere) sessionStorage.setItem(LINK_KEY, "1");
+    else linkHere = sessionStorage.getItem(LINK_KEY) === "1";
+  } catch {
+    /* Private mode: the address still says it. */
+  }
+  return linkHere;
+}
 
 /** On the list when the offer reopened: the offer is theirs. */
 export function inWaitlistSale(meta: Record<string, unknown> | undefined | null): boolean {
