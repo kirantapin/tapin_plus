@@ -10,6 +10,7 @@ import { PREVIEW_STUDENT_VOICES, PREVIEW_VOICES, STUDENT_VOICES, VOICES } from "
 import { AppLink } from "../shell/GetTheApp";
 import { useEventTracking } from "../context/event_tracking_context";
 import { REFUND_LEAD, refundAnswer, refundIf, refundRule } from "../model/refundWords";
+import { MONTHLY_CREDIT_NAMES, WEEKLY_ONLY_NAMES, hasMonthlyCredit } from "../model/monthlyCredit";
 import { useEndsAt, shortClock, spokenClock } from "../model/deadline";
 import { CREDIT, Chevron, DOOR, FlatMark, GLYPHS, Glyph, LUNCH, PARENT_RATE, PARENT_REGULAR, PARENTS_LAUNCH_ENDS, PARENTS_SALE_FROM, PERCENT, PLACES, lineLabel, money, money0, reducedMotion, useParentPrice, type Audience, type PhoneOrder } from "./parents_kit";
 
@@ -759,7 +760,7 @@ const parentSteps = (first: string, held = false, forLife = false): Array<{ glyp
     /* The monthly credit (Sam, 9 Nov 2026). */
     line: (
       <>
-        {money0(CREDIT)} in credit every month at each Plus place, no minimum spend. Then {PERCENT}% off, once a day.
+        {money0(CREDIT)} in credit every month at {MONTHLY_CREDIT_NAMES}, and {money0(CREDIT)} back every week they spend $10 at all five. Then {PERCENT}% off, once a day.
       </>
     ),
   },
@@ -783,7 +784,7 @@ const STEP_MS = 3600;
    carries the Plus mark). Real place, real menu price; points on the price
    paid, 10 per $1. */
 const INAPP = (() => {
-  const a = PLACES[0];
+  const a = PLACES.find((p) => hasMonthlyCredit(p.id)) ?? PLACES[0];
   const v = a && venues.find((x) => x.id === a.id);
   if (!a || !v) return null;
   const points = Math.floor((Math.round(a.order.price * 100) * POINTS_PER_DOLLAR) / 100);
@@ -834,7 +835,7 @@ const HUG = asset("/parents/hero-hug.webp");
    parents.css). The refund is the module right under this one. `first` and
    `monthly` are the prices the page shows; `free` a promo link's free first
    month. */
-function studentSteps(first: string, free: boolean, appTab: number, place?: string, forLife = false, held = false): Array<{ glyph: string; when: string; title: string; line: ReactNode }> {
+function studentSteps(first: string, free: boolean, appTab: number, place?: string, forLife = false, held = false, town = false, claim = false): Array<{ glyph: string; when: string; title: string; line: ReactNode }> {
   return [
     {
       glyph: GLYPHS.card,
@@ -847,7 +848,12 @@ function studentSteps(first: string, free: boolean, appTab: number, place?: stri
         <>Enter your mobile number to see your price, then pay for your first month.</>
       ) : forLife ? (
         /* A for-life price (/coffeeholics) isn't a first month's. */
-        <>Enter your mobile number and pay {first} a month, for life.</>
+        claim ? (
+          /* /claim: the waitlist's number is what opens the price. */
+          <>Sign in with the number you joined the waitlist with and pay {first} a month, for life.</>
+        ) : (
+          <>Enter your mobile number and pay {first} a month, for life.</>
+        )
       ) : (
         <>Enter your mobile number and pay {first} for your first month.</>
       ),
@@ -869,12 +875,18 @@ function studentSteps(first: string, free: boolean, appTab: number, place?: stri
       title: place ? `Save at ${place} and more` : "Save at each place",
       line: place ? (
         <>
-          {money0(CREDIT)} credit every month at {place} and every other Plus place on eligible items, no minimum spend. Then {PERCENT}% off, once a day.
+          {money0(CREDIT)} back every week you spend $10 at {place} and every other Plus place, and {money0(CREDIT)} credit every month at {MONTHLY_CREDIT_NAMES}. Then {PERCENT}% off, once a day.
         </>
       ) : (
-        <>
-          {money0(CREDIT)} credit every month at each place, no minimum spend. Then {PERCENT}% off, once a day.
-        </>
+        town ? (
+          <>
+            {money0(CREDIT)} credit every month at each place, no minimum spend. Then {PERCENT}% off, once a day.
+          </>
+        ) : (
+          <>
+            {money0(CREDIT)} credit every month at {MONTHLY_CREDIT_NAMES}, and {money0(CREDIT)} back every week you spend $10 at all five. Then {PERCENT}% off, once a day.
+          </>
+        )
       ),
     },
     { glyph: GLYPHS.cancel, when: "Anytime", title: "Cancel anytime", line: <>In the Tapin app, whenever you want.</> },
@@ -890,7 +902,10 @@ export function HowPhone({
   held = false,
   places,
   sampleNumber,
+  claim = false,
 }: {
+  /** /claim: step 1 names the waitlist's number. */
+  claim?: boolean;
   /** Another town's places for step 3's logos (/reno), in place of Blacksburg's. */
   places?: ReadonlyArray<{ id: string; logo: string }>;
   /** Step 2's sample number, in the town's own area code. */
@@ -913,7 +928,7 @@ export function HowPhone({
      and the coffeeholics page the how it works section should show the other
      locations too"). */
   const sample = sampleNumber ?? SAMPLE_NUMBER;
-  const shownPlaces: ReadonlyArray<{ id: string; logo: string }> = places ?? (onlyPlace ? [onlyPlace, ...PLACES.filter((p) => p.id !== onlyPlace.id)] : PLACES);
+  const shownPlaces: ReadonlyArray<{ id: string; logo: string }> = places ?? MONTHLY_FIRST.filter((p) => hasMonthlyCredit(p.id));
   const first = firstProp ?? prices.FIRST;
   const monthly = monthlyProp ?? prices.MONTHLY;
   const MONTHLY = prices.MONTHLY;
@@ -929,7 +944,7 @@ export function HowPhone({
   const wk = useRef<Animation[]>([]);
   const list = useRef<HTMLOListElement | null>(null);
   /* The student's app link only takes focus while its step is open. */
-  const steps = student ? studentSteps(first, free, cur === 1 ? 0 : -1, onlyPlace?.name, firstLabel === "Every month" || prices.LIFE, held) : parentSteps(first, held, prices.LIFE);
+  const steps = student ? studentSteps(first, free, cur === 1 ? 0 : -1, onlyPlace?.name, firstLabel === "Every month" || prices.LIFE, held, !!places, claim) : parentSteps(first, held, prices.LIFE);
   useLayoutEffect(() => {
     const el = list.current;
     if (!el) return;
@@ -1159,7 +1174,7 @@ export function HowPhone({
                       Plus is on
                     </div>
                   </div>
-                  {/* The five places, nothing else: $5 back at each. */}
+                  {/* The places with the monthly $5, nothing else. */}
                   <div className="tpp-hw-s" data-on={cur === 2 ? "" : undefined}>
                     <div className="tpp-hw-app">
                       <img src={APP_ICON} alt="" decoding="async" loading="lazy" />
@@ -1175,6 +1190,21 @@ export function HowPhone({
                         </span>
                       ))}
                     </div>
+                    {/* The weekly $5 back is at all five. */}
+                    {places ? null : (
+                      <>
+                        <span className="tpp-hw-lbl tpp-hw-every">
+                          <b>{money0(CREDIT)} back</b> every week at
+                        </span>
+                        <div className="tpp-hw-places tpp-hw-places-sm">
+                          {PLACES.map((p) => (
+                            <span key={p.id}>
+                              <img src={p.logo} alt="" decoding="async" loading="lazy" />
+                            </span>
+                          ))}
+                        </div>
+                      </>
+                    )}
                   </div>
                   {/* Your Plus in the app, and the way out. */}
                   <div className="tpp-hw-s" data-on={cur === 3 ? "" : undefined}>
@@ -1317,6 +1347,8 @@ export function HowPhone({
    the order and plays the same beat, quicker. The beat's first frame is
    held from mount, so the finished sheet never shows first and then drops.
    Reduced motion: the finished sheet. */
+/* The places with the monthly $5 first (model/monthlyCredit.ts). */
+const MONTHLY_FIRST = [...PLACES].sort((a, b) => Number(hasMonthlyCredit(b.id)) - Number(hasMonthlyCredit(a.id)));
 const POP = "cubic-bezier(.34,1.56,.64,1)";
 const MARK_FROM: ReadonlyArray<[number, number]> = [
   [-3, -2],
@@ -1344,7 +1376,7 @@ export function CheckoutPhone({
   const one = !!ordersProp?.length && !!place;
   const orders: Array<PhoneOrder & { name: string; logo: string; placeId: string }> = one
     ? ordersProp!.map((o) => ({ ...o, name: place!.name, logo: place!.logo, placeId: place!.id }))
-    : PLACES.map((x) => ({
+    : MONTHLY_FIRST.map((x) => ({
         id: x.id,
         title: x.name,
         sub: x.order.label,
@@ -1352,13 +1384,14 @@ export function CheckoutPhone({
         lines: x.lines,
         price: x.order.price,
         off: CREDIT,
-        offLabel: "Plus credit",
+        /* Where there's no monthly $5, it's the $5 earned the week before. */
+        offLabel: hasMonthlyCredit(x.id) ? "Plus credit" : "$5 you earned",
         name: x.name,
         logo: x.logo,
         placeId: x.id,
       }));
   const [stage, seen] = useSeen<HTMLDivElement>(0.5);
-  const [which, setWhich] = useState(start);
+  const [which, setWhich] = useState(() => (start ? Math.max(0, orders.findIndex((o) => o.placeId === PLACES[start]?.id)) : 0));
   const runs = useRef<Animation[]>([]);
   const played = useRef(false);
   const tapped = useRef(false);
@@ -1568,15 +1601,20 @@ export function CheckoutPhone({
             <p className="tpp-math">
               {/* At a bar the $5s and 15% skip alcohol, and the line says so
                   in place of the points (The Burg, 12 Nov 2026). */}
-              <b>{money0(CREDIT)}</b> credit at {place!.name} every month on eligible items, and <b>{money0(CREDIT)} back</b> every week you spend $10{BAR_IDS.has(place!.id) ? " on food" : ""}. Then {PERCENT}% off your other orders, once a day.{BAR_IDS.has(place!.id) ? " Never on alcohol." : " Points on every order."}
+              {hasMonthlyCredit(place!.id) ? (
+                <>
+                  <b>{money0(CREDIT)}</b> credit at {place!.name} every month on eligible items, and{" "}
+                </>
+              ) : null}
+              <b>{money0(CREDIT)} back</b> every week you spend $10{BAR_IDS.has(place!.id) ? " on food" : ""}. Then {PERCENT}% off your other orders, once a day.{BAR_IDS.has(place!.id) ? " Never on alcohol." : " Points on every order."}
             </p>
           ) : student ? (
             <p className="tpp-math">
-              <b>{money0(CREDIT)}</b> at each place every month, on any order. It resets each month, so use it.
+              <b>{money0(CREDIT)}</b> every month at {MONTHLY_CREDIT_NAMES}, on any order. At {WEEKLY_ONLY_NAMES}, <b>{money0(CREDIT)} back</b> every week you spend $10.
             </p>
           ) : (
             <p className="tpp-math">
-              ${CREDIT} at each place every month, on any order, no minimum. Alcohol is never discounted.
+              ${CREDIT} every month at {MONTHLY_CREDIT_NAMES}, no minimum. At {WEEKLY_ONLY_NAMES}, ${CREDIT} back every week they spend $10. Alcohol is never discounted.
             </p>
           )}
         </div>

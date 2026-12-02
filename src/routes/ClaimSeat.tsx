@@ -35,7 +35,8 @@ import { openPlusCheckout, openPlusSignIn } from "../shell/PlusCheckout";
 import { FlatMark } from "./parents_kit";
 import { Benefits, Foot, GetApp, Pass, useFour } from "./MembersPass";
 import { faqFor, refundFaq } from "./PlusHome";
-import { CheckoutPhone } from "./parents_sections";
+import { CheckoutPhone, HowPhone } from "./parents_sections";
+import { MONTHLY_CREDIT_NAMES, MONTHLY_CREDIT_TOTAL } from "../model/monthlyCredit";
 import { DeskGrid, DeskReels, DeskSonarV } from "./ClaimDesk";
 import { AppLink } from "../shell/GetTheApp";
 import { useMedia } from "../shell/useMedia";
@@ -189,7 +190,7 @@ function Value({ desk = false }: { desk?: boolean }) {
       <li>
         {TICK}
         <span>
-          <b>$5 back</b> every week you spend $10
+          <b>$5 back</b> every week you spend $10, at all five Plus spots
         </span>
       </li>
       <li>
@@ -225,15 +226,15 @@ function Value({ desk = false }: { desk?: boolean }) {
           )}
           <div className="cv-c-get">
             <small>You get</small>
-            <b>$25</b>
-            <span>every month, $5 at each Plus spot</span>
+            <b>{MONTHLY_CREDIT_TOTAL}</b>
+            <span>every month, $5 each at {MONTHLY_CREDIT_NAMES}</span>
           </div>
         </div>
         <ul className="cv-c-more">
           <li>
             {TICK}
             <span>
-              <b>$5 back</b> every week you spend $10
+              <b>$5 back</b> every week you spend $10, at all five Plus spots
             </span>
           </li>
           <li>
@@ -440,9 +441,9 @@ function playClaimed(root: HTMLElement): Animation[] {
    signing in"). */
 const FIRST_STEPS = [
   { h: "Download the Tapin app", p: "Free on the App Store (on Android, use tapin.app). We texted you the link too.", app: true },
-  { h: "Sign in", p: "With the same number you used here. Your $25 in credit is waiting." },
+  { h: "Sign in", p: "With the same number you used here. Your Plus is already there." },
   { h: "Pick a Plus spot", p: "Order in the app, or show your phone at the counter." },
-  { h: "Your $5 comes off", p: "At each Plus spot, every month. On other orders, 15% off once a day." },
+  { h: "Your $5 comes off", p: `Every month at ${MONTHLY_CREDIT_NAMES}. Every week you spend $10, $5 back at any Plus spot. On other orders, 15% off once a day.` },
 ];
 
 /** A member's right side, on the claimed moment and on /in: four steps to
@@ -553,7 +554,7 @@ function Claimed({ preview }: { preview: boolean }) {
               </div>
               <div className="cl-after">
                 <h1 className="sp-h">The seat is yours.</h1>
-                <p className="sp-lede">You’re a Tapin Plus member. Your $25 is ready to spend in the Tapin&nbsp;app.</p>
+                <p className="sp-lede">You’re a Tapin Plus member. Your {MONTHLY_CREDIT_TOTAL} is ready to spend in the Tapin&nbsp;app.</p>
                 <GetApp where="claim_done" tone="light" />
                 <p className="cl-links">
                   <Link to="/in">Your account</Link>
@@ -623,7 +624,7 @@ type SplitCopy = { proof?: boolean; sale?: boolean; title: string; lede: string;
    kind of social proof in there? Like 500 students on plus, saves an average
    of $60 a month, and $25 to spend each month?") ══════════════════════════
    Three figures where the decision is made. 500+ is Sam's member count
-   (model/proof.ts, said site-wide). $25 is the monthly credit. $60 is our
+   (model/proof.ts, said site-wide). $15 is the monthly credit (model/monthlyCredit.ts). $60 is our
    estimate, not a measured average (WORTH_NOTE), so it says "est." here;
    change it to an average only once there's real member data. */
 function Proof() {
@@ -634,7 +635,7 @@ function Proof() {
         <span>VT students on Plus</span>
       </li>
       <li>
-        <b>$25</b>
+        <b>{MONTHLY_CREDIT_TOTAL}</b>
         <span>to spend every month</span>
       </li>
       <li>
@@ -677,6 +678,13 @@ function Split({ copy }: { copy: SplitCopy }) {
             <DeskSonarV up={copy.up} across={!desk} />
             <div className="sp-txt">
               {copy.held}
+              {/* The seats left, above the headline (Sam, 2 Dec 2026). */}
+              {copy.since && copy.sale ? (
+                <p className="sp-since tnum">
+                  <i aria-hidden="true" />
+                  {copy.since}
+                </p>
+              ) : null}
               <h1 className="sp-h">{copy.title}</h1>
               {copy.price ? (
                 <p className="sp-price tnum">
@@ -686,7 +694,7 @@ function Split({ copy }: { copy: SplitCopy }) {
                 </p>
               ) : null}
               <p className="sp-lede">{copy.lede}</p>
-              {copy.since ? (
+              {copy.since && !copy.sale ? (
                 <p className="sp-since tnum">
                   <i aria-hidden="true" />
                   {copy.since}
@@ -717,6 +725,15 @@ function Split({ copy }: { copy: SplitCopy }) {
               Pay a little. Get a lot.
             </h2>
             <Value desk={desk} />
+          </section>
+          {/* How it works, the main page's card (Sam, 2 Dec 2026: "we should
+              also add the card here on how getting tapin works"), with the
+              waitlist's price while it's on. */}
+          <section className="tpa-module cs-how" aria-labelledby="sp-how">
+            <h2 id="sp-how" className="tpa-h2">
+              How it works
+            </h2>
+            {copy.sale ? <HowPhone audience="student" first={WAITLIST_SALE_PRICE} firstLabel="Every month" monthly={WAITLIST_SALE_PRICE} claim /> : <HowPhone audience="student" held />}
           </section>
           <Questions sale={copy.sale} />
           {copy.act && !copy.dock && !desk ? (

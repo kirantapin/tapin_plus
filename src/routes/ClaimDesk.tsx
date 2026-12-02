@@ -6,6 +6,7 @@ import { liveSoon } from "../shell/LiveSoon";
 import { LiteMark } from "../shell/LiteMark";
 import type { PlacePopupPlace } from "../shell/PlacePopup";
 import { FlatMark } from "./parents_kit";
+import { MONTHLY_CREDIT_NAMES, MONTHLY_CREDIT_TOTAL } from "../model/monthlyCredit";
 import { PHOTO_POS, allRailCards } from "./PlusHome";
 
 /* ══ /claim ON A COMPUTER (Sam, 19 Nov 2026: "the desktop version should
@@ -16,7 +17,7 @@ import { PHOTO_POS, allRailCards } from "./PlusHome";
      get rid of the mass pulsing circle here?").
    The places: A · Two rows. All eight as two rows of photo cards drifting
      opposite ways; hovering or the pause button stops them.
-   What you get: D · The reels. $3.99, $25 and about $60 spin like a counter
+   What you get: D · The reels. $3.99, $15 and about $60 spin like a counter
      and land, again each time the tiles come into view and every few
      seconds while they stay.
    A phone keeps its own page (ClaimSeat.tsx). Reduced motion: everything
@@ -175,8 +176,8 @@ export function DeskReels({ note }: { note: string }) {
       )}
       <div className="dk-tile dk-tile-get">
         <small>You get</small>
-        <b aria-label="$25">{roll ? <Reel text="$25" delay={0.25} round={round} /> : "$25"}</b>
-        <span>every month, $5 at each Plus spot</span>
+        <b aria-label={MONTHLY_CREDIT_TOTAL}>{roll ? <Reel text={MONTHLY_CREDIT_TOTAL} delay={0.25} round={round} /> : MONTHLY_CREDIT_TOTAL}</b>
+        <span>every month, $5 each at {MONTHLY_CREDIT_NAMES}</span>
       </div>
       <div className="dk-tile dk-tile-dark">
         <small>You save about*</small>

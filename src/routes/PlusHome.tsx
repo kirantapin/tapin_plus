@@ -10,6 +10,7 @@ import { MEMBERS_LINE } from "../model/proof";
 import { PLUS_NEXT_PRICE, PLUS_SEAT_CAP, placeSeatCap, plusSeatLine } from "../model/seats";
 import { useMedia } from "../shell/useMedia";
 import { CheckoutPhone, HowPhone, ProofTurn, UnderOffer, Voices } from "./parents_sections";
+import { MONTHLY_CREDIT_NAMES, MONTHLY_CREDIT_TOTAL, WEEKLY_ONLY_NAMES, hasMonthlyCredit } from "../model/monthlyCredit";
 import { PLACES as KIT_PLACES, VISITS, placeMonth, placeOrders } from "./parents_kit";
 import { PlusSeats, usePlaceSeats, usePlusSeats } from "../shell/PlusSeats";
 import { OfferVersion, offerVersion } from "../shell/OfferVersions";
@@ -134,7 +135,7 @@ export const PHOTO_POS: Record<string, string> = { coffeeholicsva: "56% 50%" };
 /** Every card of the places row, Plus then Lite, as the main page has them
  *  (/claim's row, 19 Nov 2026). */
 export const allRailCards = () => [
-  ...PLACES.map((v) => ({ id: v.id, name: v.name, kind: KIND[v.id] ?? v.category, photo: photoFor(v), logo: v.logo, lite: false, perk: "Get $5 · Earn $5 · Save 15%" })),
+  ...PLACES.map((v) => ({ id: v.id, name: v.name, kind: KIND[v.id] ?? v.category, photo: photoFor(v), logo: v.logo, lite: false, perk: hasMonthlyCredit(v.id) ? "Get $5 · Earn $5 · Save 15%" : "Earn $5 · Save 15%" })),
   ...LITE_PLACES.map((v) => ({ id: v.id, name: v.name, kind: v.kind, photo: v.photo, logo: v.logo, lite: true, perk: v.short })),
 ];
 
@@ -385,7 +386,7 @@ export const faqFor = (MONTHLY: string, held = false): ReadonlyArray<{ q: string
        to reflect that the $5 credit is added to someones account
        immediately"). */
     q: "When do I get my credit?",
-    a: `Right away. The moment you join, $${CREDIT} credit is added at each of the ${PLACES.length} places, $${PLACES.length * CREDIT} in all, ready to use in the Tapin app. It comes back every month you’re a member.`,
+    a: `Right away. The moment you join, $${CREDIT} credit is added at each of ${MONTHLY_CREDIT_NAMES}, ${MONTHLY_CREDIT_TOTAL} in all, ready to use in the Tapin app. It comes back every month you’re a member. At ${WEEKLY_ONLY_NAMES}, you earn $${CREDIT} back every week you spend $10.`,
   },
   {
     /* The rule is the same at every bar, not just The Burg (Sam, 4 Nov 2026). */
@@ -396,12 +397,12 @@ export const faqFor = (MONTHLY: string, held = false): ReadonlyArray<{ q: string
     /* The monthly credit (Sam, 9 Nov 2026): "they don't stack, and credit
        doesn't roll over". */
     q: "Does my credit roll over? Can I use it with the 15%?",
-    a: `No to both. Your $${CREDIT} at each place resets every month, so use it that month. And it’s one per order: credit on one, ${PERCENT}% off on another.`,
+    a: `No to both. Your monthly $${CREDIT} at ${MONTHLY_CREDIT_NAMES} resets every month, so use it that month. And it’s one per order: credit on one, ${PERCENT}% off on another.`,
   },
   {
     /* Get $5 · Earn $5 · Save 15% (Sam, 10 Nov 2026). */
     q: "How does it work?",
-    a: `Get $${CREDIT} to spend at each of the ${PLACES.length} places every month, with no minimum spend, there from the moment you join. Earn $${CREDIT} back every week when you spend $10 on food and non-alcoholic drinks. Save ${PERCENT}% on your other orders, every day.`,
+    a: `Get $${CREDIT} to spend at each of ${MONTHLY_CREDIT_NAMES} every month, with no minimum spend, there from the moment you join. Earn $${CREDIT} back every week when you spend $10 on food and non-alcoholic drinks, at all ${PLACES.length} Plus places. Save ${PERCENT}% on your other orders, every day.`,
   },
   {
     q: "What does it work on?",
@@ -909,7 +910,7 @@ export default function PlusHome({ placeId, bandSrc, bandPos, group }: { placeId
       logo: v.logo,
       lite: false,
       /* The three verbs (#302), true at every Plus place. */
-      perk: "Get $5 · Earn $5 · Save 15%",
+      perk: hasMonthlyCredit(v.id) ? "Get $5 · Earn $5 · Save 15%" : "Earn $5 · Save 15%",
     })),
     ...(railKind === "plus" ? [] : LITE_PLACES).map((v) => ({
       id: v.id,

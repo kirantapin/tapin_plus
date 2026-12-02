@@ -1344,6 +1344,15 @@
   width: 72px;
   height: 72px;
 }
+/* The second row of step 3: the five with the weekly $5 back. */
+.tpp-hw-places-sm {
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.tpp-hw-places-sm > span {
+  width: 32px;
+  height: 32px;
+}
 .tpp-hw-places img {
   display: block;
   width: 100%;
