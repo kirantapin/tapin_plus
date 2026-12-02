@@ -67,7 +67,7 @@ export const WAITLIST_SALE_POLICY = "2220e5ff-12b4-422b-9c18-36be156d4021";
    named here, and the page is the only gate (the policy is public). */
 export const WAITLIST_CUTOFF = Date.UTC(2026, 11, 2, 19, 0, 0); // Wed 2 Dec, 2pm EST
 export const WAITLIST_SALE_ENDS = (() => {
-  const end = Date.UTC(2026, 11, 4, 1, 0, 0); // Thu 3 Dec, 8pm EST
+  const end = Date.UTC(2026, 11, 3, 20, 0, 0); // Thu 3 Dec, 3pm EST (Sam, 2 Dec: "it should close seats in 24 hours")
   /* Local dev: ?wsends=<ISO> moves the end, to see it close. */
   if (import.meta.env.DEV && typeof window !== "undefined") {
     const q = Date.parse(new URLSearchParams(window.location.search).get("wsends") ?? "");
@@ -75,7 +75,7 @@ export const WAITLIST_SALE_ENDS = (() => {
   }
   return end;
 })();
-export const WAITLIST_SALE_ENDS_TEXT = "8pm Eastern on Thursday, December 3";
+export const WAITLIST_SALE_ENDS_TEXT = "3pm Eastern on Thursday, December 3";
 export const WAITLIST_SALE_HOURS = 24;
 /* Sam, 2 Dec 2026: "let's not have it be the black friday offer, it'd just be
    you're off the waitlist, and the offer is $4.99 for life discoutned from
