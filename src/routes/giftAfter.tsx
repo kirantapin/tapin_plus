@@ -1,11 +1,12 @@
 /* ══ WHAT'S IN IT + THE APP, UNDER THE OPENED LETTER (Sam, 6 Nov 2026: five
    designed, "lets do D": the places) ═════════════════════════════════════════
-   The facts: $5 credit every month at each place, no minimum, then 15% off
+   The facts: $5 credit every month at three places (model/monthlyCredit.ts), $5 back weekly at all five, then 15% off
    once a day, points on everything, the five places, the Tapin app,
    the number to sign in with, a thank-you to the parent. One primary action
    per screen: on a phone the dock's "Claim my gift", so the App Store link in
    these is secondary; on a computer the inline button, with the QR for the
    phone the app goes on. Styles: styles/gift-after.css. */
+import { MONTHLY_CREDIT_NAMES } from "../model/monthlyCredit";
 import { asset } from "../asset";
 import { useEventTracking } from "../context/event_tracking_context";
 import { thanksHref, type Gift } from "../model/gift";
@@ -98,7 +99,7 @@ function Places(p: Props) {
         <h2 id="gav-h" className="gav-d-lede">
           {/* The monthly offer, the 15% after the credit (Sam, 9 and 10 Nov
               2026); the weekly $5-on-$10 isn't marketed. */}
-          <span data-k="credit">${CREDIT} credit</span> every month at each Plus place, no minimum. Then{" "}
+          <span data-k="credit">${CREDIT} credit</span> every month at {MONTHLY_CREDIT_NAMES}, and ${CREDIT} back every week you spend $10 at all five. Then{" "}
           <span data-k="pct">{PERCENT}% off</span>, once a day. Points on everything.
         </h2>
         <ul className="gav-d-rail" aria-label="Where it works">

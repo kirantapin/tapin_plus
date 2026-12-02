@@ -1,3 +1,4 @@
+import { MONTHLY_CREDIT_NAMES, MONTHLY_CREDIT_TOTAL, WEEKLY_ONLY_NAMES } from "../model/monthlyCredit";
 import { UgcRow, ugcOn } from "../shell/UgcRow";
 import { HokieLine } from "../shell/HokieLine";
 import { useMedia } from "../shell/useMedia";
@@ -171,14 +172,14 @@ const PARENT_HEROES: Record<ParentHero, readonly [string, string?]> = {
      then $5 back every week at each spot when they spend $10"; credit, not
      back, as everywhere). The $25 doesn't expire; $3.99 the first month
      still stands. */
-  w: ["Gift your student $25 at", "Blacksburg’s best spots."],
+  w: ["Gift your student $15 at", "Blacksburg’s best spots."],
 };
 /** A line under the headline, for the headlines that carry one; it says the
  *  offer, so the favourites row then shows the places alone. */
 const PARENT_SUBS: Partial<Record<ParentHero, string>> = {
-  r: "Tapin Plus gives your Virginia Tech student $5 credit every month at each of their favorite local spots, then 15% off a meal every day.",
-  s: "$5 credit every month at each of their favorite Blacksburg spots, then 15% off once a day.",
-  w: "$5 to spend at each spot the moment they join, and again every month, with no minimum spend.",
+  r: "Tapin Plus gives your Virginia Tech student $5 back every week at each of their favorite local spots, then 15% off a meal every day.",
+  s: "$5 back every week they spend $10 at their favorite Blacksburg spots, then 15% off once a day.",
+  w: `$5 each at ${MONTHLY_CREDIT_NAMES} the moment they join, and again every month.`,
 };
 const isParentHero = (v: string | null): v is ParentHero =>
   v === "a" || v === "b" || v === "c" || v === "d" || v === "e" || v === "f" || v === "r" || v === "s" || v === "w";
@@ -482,7 +483,7 @@ export default function ParentsHome() {
     {
       /* The credit is there at once (Sam, 9 Nov 2026). */
       q: "When does their credit start?",
-      a: `Right away. The moment they claim your gift, $${CREDIT} credit is added at each of the ${PLACES.length} places, $${PLACES.length * CREDIT} in all, ready to use in the Tapin app. It comes back every month.`,
+      a: `Right away. The moment they claim your gift, $${CREDIT} credit is added at each of ${MONTHLY_CREDIT_NAMES}, ${MONTHLY_CREDIT_TOTAL} in all, ready to use on eligible items in the Tapin app. It comes back every month. At ${WEEKLY_ONLY_NAMES}, they earn $${CREDIT} back every week they spend $10.`,
     },
     {
       q: "What if they don’t use it?",
@@ -739,10 +740,10 @@ export default function ParentsHome() {
                 </span>
                 <p hidden={!!PARENT_SUBS[hero]}>
                   {hero === "f" ? (
-                    "At each of 5 Blacksburg favorites"
+                    `At ${MONTHLY_CREDIT_NAMES}`
                   ) : (
                     <>
-                      <b>$5 credit</b> every month at each of 5 Blacksburg favorites
+                      <b>$5 back</b> every week they spend $10 at 5 Blacksburg favorites
                     </>
                   )}
                 </p>
@@ -1037,10 +1038,10 @@ export default function ParentsHome() {
 
         <footer className="tpa-foot tpp-foot">
           <p>
-            The $12 lunch is Coffeeholics’ California Club, $12.00 before tax.{" "}
-            ${CREDIT} credit every month at each Plus place on orders placed
-            through Tapin, no minimum spend; credit resets each month and
-            doesn’t roll over. Then {PERCENT}% off once a day. One benefit per
+            ${CREDIT} credit every month at each of {MONTHLY_CREDIT_NAMES} on
+            eligible items ordered through Tapin, no minimum spend; it resets
+            each month and doesn’t roll over. ${CREDIT} back every week at each
+            Plus place they spend $10 on food and non-alcoholic drinks. Then {PERCENT}% off once a day. One benefit per
             order. Alcohol excluded.{" "}
             {held ? "Billed" : LIFE ? `${FIRST}/month for life, billed` : `${FIRST} the first month, then ${MONTHLY}/month, billed`} every month until
             cancelled, with a text before each bill. Tapin is not affiliated

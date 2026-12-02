@@ -1,3 +1,4 @@
+import { MONTHLY_CREDIT_TOTAL } from "../model/monthlyCredit";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { StepBars } from "./StepBars";
 import { createPortal } from "react-dom";
@@ -1340,7 +1341,7 @@ function Sheet({
           <span className="ph-mask">{Who}</span> claims it
         </b>
         <p className="tnum">
-          They sign in with <span className="ph-mask">{to.masked}</span> and their Plus starts, with $25 credit ready.
+          They sign in with <span className="ph-mask">{to.masked}</span> and their Plus starts, with {MONTHLY_CREDIT_TOTAL} credit ready.
         </p>
       </>
     );
@@ -1493,7 +1494,7 @@ function OnTheirNumber({ show, who, number }: { show: boolean; who: React.ReactN
       <span className="prc-on-text">
         {/* The welcome bonus (Sam, 9 Nov 2026: "can you mention this"): it
             lands on the student's number when they claim the gift. */}
-        <b>$25 in credit every month on {who} number</b>
+        <b>{MONTHLY_CREDIT_TOTAL} in credit every month on {who} number</b>
         <span className="tnum">
           It lands when they claim it. We’ll text <span className="ph-mask">{number}</span>
         </span>

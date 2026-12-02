@@ -33,10 +33,10 @@ export function askedFor(): string {
 export const askLink = (name: string) => `https://plus.tapin.app/parents?for=${encodeURIComponent(name)}`;
 
 /** The text, in the student's voice (it goes from their phone). Only true
- *  things: $5 at each of the five Plus spots every month, 15% off their other
- *  orders, and the gift's note. */
+ *  things: $15 in credit every month, $5 back weekly at the five Plus spots,
+ *  15% off their other orders, and the gift's note. */
 export const askMessage = (name: string) =>
-  `Hi! For the holidays, I’d love Tapin Plus 🎁 It gives me $5 to spend at each of 5 Blacksburg spots every month, plus 15% off. You can send it to me with a note here: ${askLink(name)}`;
+  `Hi! For the holidays, I’d love Tapin Plus 🎁 It gives me $15 in credit every month, $5 back every week at 5 Blacksburg spots, plus 15% off. You can send it to me with a note here: ${askLink(name)}`;
 
 /** A US mobile as +1 and ten digits, or null if it isn't one. */
 export function usMobile(raw: string): string | null {

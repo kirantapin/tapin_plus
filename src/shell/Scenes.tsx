@@ -1172,8 +1172,9 @@ export function SceneClose() {
   );
 }
 
-/** $5 to spend at each of the five places, every month (11 Nov 2026). */
-const PLUS_IDS = ["coffeeholicsva", "sweetopia", "olaika", "theburg", "themilkparlor"];
+/** $5 to spend at each of the three places with the monthly $5
+ *  (model/monthlyCredit.ts), every month. */
+const PLUS_IDS = ["theburg", "olaika", "themilkparlor"];
 function SceneMonthly() {
   /* ══ $5 AT EACH SPOT, AS ROWS (Sam, 16 Nov 2026) ═════════════════════════
      The value slide's row language (a photo with the place's mark on its

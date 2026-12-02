@@ -10,7 +10,7 @@ import { PREVIEW_STUDENT_VOICES, PREVIEW_VOICES, STUDENT_VOICES, VOICES } from "
 import { AppLink } from "../shell/GetTheApp";
 import { useEventTracking } from "../context/event_tracking_context";
 import { REFUND_LEAD, refundAnswer, refundIf, refundRule } from "../model/refundWords";
-import { MONTHLY_CREDIT_NAMES, WEEKLY_ONLY_NAMES, hasMonthlyCredit } from "../model/monthlyCredit";
+import { MONTHLY_CREDIT_NAMES, MONTHLY_CREDIT_SPOTS, MONTHLY_CREDIT_TOTAL, WEEKLY_ONLY_NAMES, hasMonthlyCredit } from "../model/monthlyCredit";
 import { useEndsAt, shortClock, spokenClock } from "../model/deadline";
 import { CREDIT, Chevron, DOOR, FlatMark, GLYPHS, Glyph, LUNCH, PARENT_RATE, PARENT_REGULAR, PARENTS_LAUNCH_ENDS, PARENTS_SALE_FROM, PERCENT, PLACES, lineLabel, money, money0, reducedMotion, useParentPrice, type Audience, type PhoneOrder } from "./parents_kit";
 
@@ -474,7 +474,7 @@ export function PriceLead() {
         </p>
       ) : null}
       <p className="tpp-price-what">
-        <b>${CREDIT} credit</b> every month at each of five{"\u00a0"}spots.
+        <b>${CREDIT} credit</b> every month at each of {MONTHLY_CREDIT_SPOTS}{"\u00a0"}spots.
       </p>
     </div>
   );
@@ -501,12 +501,12 @@ export function BenefitCards() {
       key: "welcome",
       art: (
         <b className="tpp-card-fig" data-money="">
-          {money0(CREDIT * PLACES.length)}
+          {MONTHLY_CREDIT_TOTAL}
         </b>
       ),
       /* "$5 to spend" (Sam, 11 Nov 2026). */
       label: "To spend every month",
-      line: `${money0(CREDIT)} at each of five spots, no minimum spend. It resets each month, so they use it.`,
+      line: `${money0(CREDIT)} each at ${MONTHLY_CREDIT_NAMES}, no minimum spend. It resets each month, so they use it.`,
       /* On money green (Sam, 9 Nov 2026: "I think we give this a green
          background"). */
       green: true,
@@ -1610,11 +1610,11 @@ export function CheckoutPhone({
             </p>
           ) : student ? (
             <p className="tpp-math">
-              <b>{money0(CREDIT)}</b> every month at {MONTHLY_CREDIT_NAMES}, on any order. At {WEEKLY_ONLY_NAMES}, <b>{money0(CREDIT)} back</b> every week you spend $10.
+              <b>{money0(CREDIT)}</b> every month at {MONTHLY_CREDIT_NAMES}, on eligible items. At {WEEKLY_ONLY_NAMES}, <b>{money0(CREDIT)} back</b> every week you spend $10.
             </p>
           ) : (
             <p className="tpp-math">
-              ${CREDIT} every month at {MONTHLY_CREDIT_NAMES}, no minimum. At {WEEKLY_ONLY_NAMES}, ${CREDIT} back every week they spend $10. Alcohol is never discounted.
+              ${CREDIT} every month at {MONTHLY_CREDIT_NAMES}, on eligible items. At {WEEKLY_ONLY_NAMES}, ${CREDIT} back every week they spend $10. Alcohol is never discounted.
             </p>
           )}
         </div>

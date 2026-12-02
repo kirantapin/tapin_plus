@@ -1,3 +1,4 @@
+import { MONTHLY_CREDIT_NAMES, hasMonthlyCredit } from "../model/monthlyCredit";
 import type { ReactNode } from "react";
 import { BAR_IDS, venueCovers } from "../model/content";
 import { PERCENT, PLACES } from "../routes/parents_kit";
@@ -36,7 +37,15 @@ export function BonusSpots({
           <img className="tps-unlock-logo" src={one.logo} alt="" decoding="async" />
           <div>
             <h2 id="tps-unlock-h" className="tps-unlock-h">
-              <b>${CREDIT} credit</b> every month at {one.name}
+              {hasMonthlyCredit(one.id) ? (
+                <>
+                  <b>${CREDIT} credit</b> every month at {one.name}
+                </>
+              ) : (
+                <>
+                  <b>${CREDIT} back</b> every week you spend&nbsp;$10 at {one.name}
+                </>
+              )}
             </h2>
             {/* At a bar (The Burg, 12 Nov 2026) it says what the $5s and
                 15% go on, never alcohol, and events where Plus covers
@@ -45,15 +54,17 @@ export function BonusSpots({
                 eligible items (Sam, 17 Nov 2026: "let's not have the 'no
                 markup' text", and the credit "may only be eligible for
                 specific items"). */}
-            <p className="tps-unlock-sub">{BAR_IDS.has(one.id) ? `On food, non-alcoholic drinks${venueCovers[one.id]?.includes("tickets") ? " and events" : ""}. No\u00a0minimum.` : "On eligible items. No minimum\u00a0spend."}</p>
+            <p className="tps-unlock-sub">{!hasMonthlyCredit(one.id) ? "On food and non-alcoholic\u00a0drinks." : BAR_IDS.has(one.id) ? `On food, non-alcoholic drinks${venueCovers[one.id]?.includes("tickets") ? " and events" : ""}. No\u00a0minimum.` : "On eligible items. No minimum\u00a0spend."}</p>
           </div>
         </div>
         {/* The weekly $5 back too (Sam, 12 Nov 2026: "for the coffeeholics
             page, I think we should show the spend $10 get $5 back weekly"),
             in the ladder's words. */}
-        <p className="tps-unlock-or">
-          <b>Earn ${CREDIT} back</b> every week when you spend&nbsp;$10{BAR_IDS.has(one.id) ? " on\u00a0food" : ""}
-        </p>
+        {hasMonthlyCredit(one.id) ? (
+          <p className="tps-unlock-or">
+            <b>Earn ${CREDIT} back</b> every week when you spend&nbsp;$10{BAR_IDS.has(one.id) ? " on\u00a0food" : ""}
+          </p>
+        ) : null}
         <p className="tps-unlock-or">
           <b>Then {PERCENT}% off</b> your other orders, once&nbsp;a&nbsp;day
         </p>
@@ -83,11 +94,11 @@ export function BonusSpots({
               Get ${CREDIT}
               <br className="tps-ladder-br" /> to spend
             </b>
-            <span>at each spot every month, no&nbsp;minimum.</span>
+            <span>every month at {MONTHLY_CREDIT_NAMES}.</span>
           </p>
           {rail ? null : (logos ? (
             <ul className="tps-ladder-spots">
-              {PLACES.map((p) => (
+              {PLACES.filter((p) => hasMonthlyCredit(p.id)).map((p) => (
                 <li key={p.id}>
                   <img src={p.logo} alt={p.name} decoding="async" />
                   <span className="tnum" aria-hidden="true">
@@ -101,7 +112,7 @@ export function BonusSpots({
         <li>
           <p>
             <b className="tnum">Earn ${CREDIT} back</b>
-            <span>every week when {they ? "they spend" : "you spend"} $10.</span>
+            <span>every week when {they ? "they spend" : "you spend"} $10, at every Plus&nbsp;spot.</span>
           </p>
         </li>
         <li>
@@ -144,14 +155,14 @@ const Pct = () => (
 );
 
 const rungs = (they: boolean) => [
-  { key: "get", verb: "Get", amt: `$${CREDIT}`, tail: "to spend", rest: "at each spot every month, no\u00a0minimum.", Glyph: Gift },
+  { key: "get", verb: "Get", amt: `$${CREDIT}`, tail: "to spend", rest: `every month at ${MONTHLY_CREDIT_NAMES}.`, Glyph: Gift },
   { key: "earn", verb: "Earn", amt: `$${CREDIT}`, tail: "back", rest: `every week when ${they ? "they spend" : "you spend"} $10.`, Glyph: Back },
   { key: "save", verb: "Save", amt: `${PERCENT}%`, tail: "", rest: `on ${they ? "their" : "your"} other orders, every\u00a0day.`, Glyph: Pct },
 ];
 
 const Spots = () => (
-  <ul className="tps-lv-spots" aria-label="The five places, $5 at each">
-    {PLACES.map((p) => (
+  <ul className="tps-lv-spots" aria-label="The places with the monthly $5">
+    {PLACES.filter((p) => hasMonthlyCredit(p.id)).map((p) => (
       <li key={p.id}>
         <img src={p.logo} alt={p.name} decoding="async" />
       </li>
@@ -229,7 +240,7 @@ export function LadderLead({ they = false }: { they?: boolean }) {
       <ol>
         <li>
           <b className="tnum">Get ${CREDIT}</b>
-          <span>to spend every month</span>
+          <span>a month at {MONTHLY_CREDIT_NAMES}</span>
         </li>
         <li>
           <b className="tnum">Earn ${CREDIT} back</b>
@@ -254,7 +265,7 @@ export function LadderSay({ they = false }: { they?: boolean }) {
   return (
     <ol className="tpw-say" aria-label="What you get with Tapin Plus">
       <li>
-        <b className="tnum">Get ${CREDIT} to spend</b> at each spot every month, no&nbsp;minimum.
+        <b className="tnum">Get ${CREDIT} to spend</b> every month at {MONTHLY_CREDIT_NAMES}.
       </li>
       <li>
         <b className="tnum">Earn ${CREDIT} back</b> every week when {they ? "they spend" : "you spend"}&nbsp;$10.

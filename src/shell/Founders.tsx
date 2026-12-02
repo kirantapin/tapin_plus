@@ -1,3 +1,4 @@
+import { MONTHLY_CREDIT_TOTAL } from "../model/monthlyCredit";
 import { useRef, useState } from "react";
 import { asset } from "../asset";
 import { CREDIT } from "../routes/parents_kit";
@@ -89,7 +90,7 @@ const Story = ({ line = false, they = false }: { line?: boolean; they?: boolean 
     </p>
     <p className="tnum">
       The places fund the perks to reach more people, and we put the membership fee into promoting them.{" "}
-      {they ? `Your student gets $${CREDIT} at each Plus place every month. The places get new regulars.` : `You get $${CREDIT} at each Plus place every month. They get new regulars.`}{" "}
+      {they ? `Your student gets $${CREDIT} back every week they spend $10 at a Plus place, and ${MONTHLY_CREDIT_TOTAL} in credit every month. The places get new regulars.` : `You get $${CREDIT} back every week you spend $10 at a Plus place, and ${MONTHLY_CREDIT_TOTAL} in credit every month. They get new regulars.`}{" "}
       That’s the whole&nbsp;idea.
     </p>
   </>

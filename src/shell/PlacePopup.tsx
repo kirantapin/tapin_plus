@@ -216,7 +216,7 @@ export default function PlacePopup({
               </span>
               <span>
                 <b>{hasMonthlyCredit(place.id) ? "$5 credit a month, then 15% off daily" : "15% off daily"}</b>
-                <span>On anything but alcohol</span>
+                <span>{hasMonthlyCredit(place.id) ? "The $5 on eligible items, the 15% on anything but alcohol" : "On anything but alcohol"}</span>
               </span>
             </li>
             {/* The weekly $5 back here too (Sam, 13 Nov 2026: "we need to

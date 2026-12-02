@@ -227,7 +227,7 @@ function Value({ desk = false }: { desk?: boolean }) {
           <div className="cv-c-get">
             <small>You get</small>
             <b>{MONTHLY_CREDIT_TOTAL}</b>
-            <span>every month, $5 each at {MONTHLY_CREDIT_NAMES}</span>
+            <span>every month, $5 each at {MONTHLY_CREDIT_NAMES}, on eligible items</span>
           </div>
         </div>
         <ul className="cv-c-more">

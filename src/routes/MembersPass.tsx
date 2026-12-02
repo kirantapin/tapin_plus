@@ -40,14 +40,14 @@ export function useFour(): string | null {
 }
 
 const BENEFITS = [
-  { big: `Get $${CREDIT}`, rest: `every month at ${MONTHLY_CREDIT_NAMES}. No minimum.` },
+  { big: `Get $${CREDIT}`, rest: `every month at ${MONTHLY_CREDIT_NAMES}, on eligible items.` },
   { big: `Earn $${CREDIT} back`, rest: "every week when you spend $10, at every Plus spot." },
   { big: `Save ${PERCENT}%`, rest: "on your other orders, once a day." },
   { big: "Points", rest: "on everything." },
 ];
 /* The same, in a parent's words (their student's Plus). */
 const BENEFITS_THEY = [
-  { big: `Get $${CREDIT}`, rest: `every month at ${MONTHLY_CREDIT_NAMES}. No minimum.` },
+  { big: `Get $${CREDIT}`, rest: `every month at ${MONTHLY_CREDIT_NAMES}, on eligible items.` },
   { big: `Earn $${CREDIT} back`, rest: "every week when they spend $10, at every Plus spot." },
   { big: `Save ${PERCENT}%`, rest: "on their other orders, once a day." },
   { big: "Points", rest: "on everything." },

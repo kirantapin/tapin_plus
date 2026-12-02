@@ -51,13 +51,13 @@ export const HERO_LINES: Partial<Record<HeroVariant, string>> = {
      at each plus spot ... so $25 immediately available after first
      purchase ... I think that'd be the focus"): no expiry, on top of the
      $3.99 first month. */
-  w: "Get $25 at Blacksburg’s best spots.",
+  w: "Get $15 at Blacksburg’s best spots.",
 };
 
 /** A line under the headline, for the ones that carry one. */
 export const HERO_SUBS: Partial<Record<HeroVariant, string>> = {
-  r: "$5 credit every month at each of your favorite Blacksburg spots, then 15% off once a day.",
-  w: "$5 to spend at each spot the moment you join, and again every month, with no minimum spend.",
+  r: "$5 back every week you spend $10 at your favorite Blacksburg spots, then 15% off once a day.",
+  w: "$5 each at The Burg, Olaika and The Milk Parlor the moment you join, and again every month.",
 };
 
 export const HERO_TEST = "plus-hero";
