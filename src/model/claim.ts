@@ -67,7 +67,7 @@ export const WAITLIST_SALE_POLICY = "2220e5ff-12b4-422b-9c18-36be156d4021";
    named here, and the page is the only gate (the policy is public). */
 export const WAITLIST_CUTOFF = Date.UTC(2026, 11, 2, 19, 0, 0); // Wed 2 Dec, 2pm EST
 export const WAITLIST_SALE_ENDS = (() => {
-  const end = Date.UTC(2026, 11, 4, 1, 0, 0); // Thu 3 Dec, 8pm EST
+  const end = Date.UTC(2026, 11, 3, 20, 0, 0); // Thu 3 Dec, 3pm EST (Sam, 2 Dec: "it should close seats in 24 hours")
   /* Local dev: ?wsends=<ISO> moves the end, to see it close. */
   if (import.meta.env.DEV && typeof window !== "undefined") {
     const q = Date.parse(new URLSearchParams(window.location.search).get("wsends") ?? "");
@@ -75,13 +75,20 @@ export const WAITLIST_SALE_ENDS = (() => {
   }
   return end;
 })();
-export const WAITLIST_SALE_ENDS_TEXT = "8pm Eastern on Thursday, December 3";
+export const WAITLIST_SALE_ENDS_TEXT = "3pm Eastern on Thursday, December 3";
 export const WAITLIST_SALE_HOURS = 24;
 /* Sam, 2 Dec 2026: "let's not have it be the black friday offer, it'd just be
    you're off the waitlist, and the offer is $4.99 for life discoutned from
    $7.99". $7.99 is what Plus costs a month. */
 export const WAITLIST_SALE_PRICE = "$4.99";
 export const WAITLIST_SALE_WAS = "$7.99";
+/* Seats in this round (Sam, 2 Dec 2026: "we have 25 spots, 14 seats are left
+   out of the 25"). The 11 taken were sold off the site, so the checkout and
+   analytics don't show them. A count Sam gave, as of 2 Dec: change it by hand
+   as seats go (a purchase here lowers it too), never by a schedule. */
+export const ROUND_SEATS = 25;
+export const ROUND_SEATS_LEFT = 14;
+export const roundSeatsLine = `${ROUND_SEATS_LEFT} of ${ROUND_SEATS} seats left`;
 /** The first close, which the back of the line is counted from. */
 export const BLACK_FRIDAY_CLOSE = Date.UTC(2026, 10, 28, 4, 59, 0); // Fri 27 Nov, 11:59pm EST
 
