@@ -750,6 +750,13 @@ function Split({ copy }: { copy: SplitCopy }) {
   );
 }
 
+/* A texted link's own code (?claim=aAJ29fk, Sam, 2 Dec 2026): says which link
+   was opened. It opens nothing; the account's place on the list does. */
+const claimCode = (): string | null => {
+  const c = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("claim");
+  return c && /^[A-Za-z0-9]{5,12}$/.test(c) ? c : null;
+};
+
 export default function ClaimSeat() {
   const [pv, setPv] = useState<ClaimPreview | null>(claimPreview);
   const [state, onEnd] = useClaimState(pv);
@@ -757,7 +764,7 @@ export default function ClaimSeat() {
   const navigate = useNavigate();
   const kind = state.kind;
   useEffect(() => {
-    if (kind !== "loading" && !pv) track("plus_claim_viewed", { state: kind });
+    if (kind !== "loading" && !pv) track("plus_claim_viewed", { state: kind, ...(claimCode() ? { claim: claimCode() } : {}) });
   }, [kind, pv, track]);
   const bar = pv ? <PreviewBar at={pv} go={setPv} /> : null;
   /* Coming from a page that takes waitlist joins, the pop-ups would still
