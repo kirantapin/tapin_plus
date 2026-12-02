@@ -82,6 +82,13 @@ export const WAITLIST_SALE_HOURS = 24;
    $7.99". $7.99 is what Plus costs a month. */
 export const WAITLIST_SALE_PRICE = "$4.99";
 export const WAITLIST_SALE_WAS = "$7.99";
+/* Seats in this round (Sam, 2 Dec 2026: "we have 25 spots, 14 seats are left
+   out of the 25"). The 11 taken were sold off the site, so the checkout and
+   analytics don't show them. A count Sam gave, as of 2 Dec: change it by hand
+   as seats go (a purchase here lowers it too), never by a schedule. */
+export const ROUND_SEATS = 25;
+export const ROUND_SEATS_LEFT = 14;
+export const roundSeatsLine = `${ROUND_SEATS_LEFT} of ${ROUND_SEATS} seats left`;
 /** The first close, which the back of the line is counted from. */
 export const BLACK_FRIDAY_CLOSE = Date.UTC(2026, 10, 28, 4, 59, 0); // Fri 27 Nov, 11:59pm EST
 
