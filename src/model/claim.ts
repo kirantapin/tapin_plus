@@ -77,6 +77,11 @@ export const WAITLIST_SALE_ENDS = (() => {
 })();
 export const WAITLIST_SALE_ENDS_TEXT = "8pm Eastern on Thursday, December 3";
 export const WAITLIST_SALE_HOURS = 24;
+/* Sam, 2 Dec 2026: "let's not have it be the black friday offer, it'd just be
+   you're off the waitlist, and the offer is $4.99 for life discoutned from
+   $7.99". $7.99 is what Plus costs a month. */
+export const WAITLIST_SALE_PRICE = "$4.99";
+export const WAITLIST_SALE_WAS = "$7.99";
 /** The first close, which the back of the line is counted from. */
 export const BLACK_FRIDAY_CLOSE = Date.UTC(2026, 10, 28, 4, 59, 0); // Fri 27 Nov, 11:59pm EST
 
@@ -115,7 +120,7 @@ export function backInLine(meta: Record<string, unknown> | undefined | null): nu
 }
 
 /* What a student back in line reads: three takes for Sam (?backv=a|b|c on
-   /claim; b by default since 2 Dec, as the offer reopened after the 27th). Plain, and nothing that isn't so: the close, the
+   /claim; b by default since 2 Dec: no date, no Black Friday). Plain, and nothing that isn't so: the close, the
    line, the text, the 48 hours. */
 export type BackCopy = { title: string; lede: string };
 export const BACK_COPY: Record<"a" | "b" | "c", BackCopy> = {
@@ -124,8 +129,8 @@ export const BACK_COPY: Record<"a" | "b" | "c", BackCopy> = {
     lede: `The Black Friday offer closed at 11:59pm on Friday, November 27, and your place moved to the back of the line. We’ll text you when your seat opens, and you’ll have ${CLAIM_HOURS} hours to claim it.`,
   },
   b: {
-    title: "The Black Friday offer has ended.",
-    lede: `You’re still on the waitlist, now at the back of the line. We’ll text you when your seat opens, and you’ll have ${CLAIM_HOURS} hours to claim it.`,
+    title: "You’re back on the waitlist.",
+    lede: `The offer has ended, and you’re now at the back of the line. We’ll text you when your seat opens, and you’ll have ${CLAIM_HOURS} hours to claim it.`,
   },
   c: {
     title: "You’re back in line.",
