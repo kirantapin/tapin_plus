@@ -30,13 +30,13 @@ const preview = () =>
    checkout tried the texts rate first, so a /vip buyer who ticked the box
    at sign-in was charged $4.99 a month for life instead of $2.99, with the
    pay step's box (hidden on such pages) no longer there to untick. Pages
-   whose own price is the texts rate's policy (/claim, /parents, the place
-   pages) are unchanged. */
+   whose own price is the texts rate's policy (/parents, the place pages) are
+   unchanged. */
 const otherPagePrice = (): boolean => {
   const own = pagePolicy();
-  /* /reno sells the same $4.99-for-life policy as its own presale price, so
+  /* /reno and /claim sell the same $4.99-for-life policy as their own price, so
      there's no texts rate to unlock on top of it (30 Nov 2026). */
-  if (own !== null && typeof window !== "undefined" && window.location.pathname.startsWith("/reno")) return true;
+  if (own !== null && typeof window !== "undefined" && /^\/(reno|claim)/.test(window.location.pathname)) return true;
   return own !== null && own !== TEXTS_RATE_POLICY;
 };
 

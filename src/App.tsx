@@ -8,7 +8,7 @@ import PlusHome from "./routes/PlusHome";
 import { BREXX, SMITHS_LANDING, WELCOME_WEEK, vipGroup, type Group } from "./model/groups";
 import { setPagePolicy } from "./model/pagePolicy";
 import { refreshPlusPrice } from "./model/plus";
-import { WAITLIST_SALE_ENDS, WAITLIST_SALE_POLICY, waitlistSaleOn } from "./model/claim";
+import { WAITLIST_SALE_POLICY } from "./model/claim";
 import Members from "./routes/Members";
 import ClaimSeat from "./routes/ClaimSeat";
 import AskParents from "./routes/AskParents";
@@ -208,14 +208,13 @@ function ParentsPage() {
   return <ParentsHome />;
 }
 
-/* /claim carried the waitlist's Black Friday price (model/claim.ts) until
-   the close: its policy is named before the page's first render reads the
-   price. Past the close it is put out at once, so a tab kept from before
-   (whose kept end was the old Tuesday one) never prices with it. */
+/* /claim starts with no page price: ClaimSeat puts the waitlist's Black
+   Friday price on once it knows the account is on the list (model/claim.ts),
+   and a price kept in this tab from before never applies. */
 function ClaimPage() {
   useState(() => {
     if (typeof window === "undefined") return;
-    setPagePolicy(WAITLIST_SALE_POLICY, waitlistSaleOn() ? WAITLIST_SALE_ENDS : 0);
+    setPagePolicy(WAITLIST_SALE_POLICY, 0);
   });
   return <ClaimSeat />;
 }

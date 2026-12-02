@@ -1,4 +1,3 @@
-import { supabase } from "../supabase";
 import { VIP_ENDS_MS } from "./groups";
 /* ══ CLAIMING A SEAT FROM THE WAITLIST (Sam, 19 Nov 2026) ══════════════════
    "when it does open up, they have 48 hours to claim it before their seat
@@ -59,8 +58,16 @@ export function claimPreview(): ClaimPreview | null {
    Tapin texts rate), so the gate is the page's, as it is for /vip. Ending
    the policy itself would end those too. */
 export const WAITLIST_SALE_POLICY = "2220e5ff-12b4-422b-9c18-36be156d4021";
+/* REOPENED FOR THE WAITLIST, 24 HOURS (Sam, 2 Dec 2026: "these numbers can
+   still get Tapin at the black friday rate, but they have 24 hours to claim
+   it before it goes away"; "we can do the waitlist sale, the $4.99 for life
+   yeah"). One end for everyone, so the page and the text agree; the 48 hours
+   each are not used. Only accounts on the list when it reopened (WAITLIST_
+   CUTOFF), told apart by their own waitlist_at once they sign in: nobody is
+   named here, and the page is the only gate (the policy is public). */
+export const WAITLIST_CUTOFF = Date.UTC(2026, 11, 2, 19, 0, 0); // Wed 2 Dec, 2pm EST
 export const WAITLIST_SALE_ENDS = (() => {
-  const end = Date.UTC(2026, 10, 28, 4, 59, 0); // Fri 27 Nov, 11:59pm EST
+  const end = Date.UTC(2026, 11, 4, 1, 0, 0); // Thu 3 Dec, 8pm EST
   /* Local dev: ?wsends=<ISO> moves the end, to see it close. */
   if (import.meta.env.DEV && typeof window !== "undefined") {
     const q = Date.parse(new URLSearchParams(window.location.search).get("wsends") ?? "");
@@ -68,6 +75,15 @@ export const WAITLIST_SALE_ENDS = (() => {
   }
   return end;
 })();
+export const WAITLIST_SALE_ENDS_TEXT = "8pm Eastern on Thursday, December 3";
+export const WAITLIST_SALE_HOURS = 24;
+/* Sam, 2 Dec 2026: "let's not have it be the black friday offer, it'd just be
+   you're off the waitlist, and the offer is $4.99 for life discoutned from
+   $7.99". $7.99 is what Plus costs a month. */
+export const WAITLIST_SALE_PRICE = "$4.99";
+export const WAITLIST_SALE_WAS = "$7.99";
+/** The first close, which the back of the line is counted from. */
+export const BLACK_FRIDAY_CLOSE = Date.UTC(2026, 10, 28, 4, 59, 0); // Fri 27 Nov, 11:59pm EST
 
 export const waitlistSaleOn = (): boolean => Date.now() < WAITLIST_SALE_ENDS;
 
@@ -85,19 +101,26 @@ export const skipSaleOn = (now = Date.now()): boolean => now < VIP_ENDS_MS;
 
 export const REQUEUED_AT = "waitlist_requeued_at";
 
+/** On the list when the offer reopened: the offer is theirs. */
+export function inWaitlistSale(meta: Record<string, unknown> | undefined | null): boolean {
+  if (typeof meta?.waitlist_at !== "string") return false;
+  const joined = Date.parse(meta.waitlist_at);
+  return !Number.isFinite(joined) || joined < WAITLIST_CUTOFF;
+}
+
 /** When this account went back in line, or null if it hasn't. Members are
  *  never asked (they're past the line). */
 export function backInLine(meta: Record<string, unknown> | undefined | null): number | null {
   const kept = typeof meta?.[REQUEUED_AT] === "string" ? Date.parse(meta[REQUEUED_AT] as string) : NaN;
   if (Number.isFinite(kept)) return kept;
-  if (waitlistSaleOn() || typeof meta?.waitlist_at !== "string") return null;
+  if (typeof meta?.waitlist_at !== "string") return null;
   const joined = Date.parse(meta.waitlist_at);
   /* One with no readable time was written before the time was kept. */
-  return !Number.isFinite(joined) || joined < WAITLIST_SALE_ENDS ? WAITLIST_SALE_ENDS : null;
+  return !Number.isFinite(joined) || joined < BLACK_FRIDAY_CLOSE ? BLACK_FRIDAY_CLOSE : null;
 }
 
 /* What a student back in line reads: three takes for Sam (?backv=a|b|c on
-   /claim, a by default). Plain, and nothing that isn't so: the close, the
+   /claim; b by default since 2 Dec: no date, no Black Friday). Plain, and nothing that isn't so: the close, the
    line, the text, the 48 hours. */
 export type BackCopy = { title: string; lede: string };
 export const BACK_COPY: Record<"a" | "b" | "c", BackCopy> = {
@@ -106,8 +129,8 @@ export const BACK_COPY: Record<"a" | "b" | "c", BackCopy> = {
     lede: `The Black Friday offer closed at 11:59pm on Friday, November 27, and your place moved to the back of the line. We’ll text you when your seat opens, and you’ll have ${CLAIM_HOURS} hours to claim it.`,
   },
   b: {
-    title: "The Black Friday offer has ended.",
-    lede: `You’re still on the waitlist, now at the back of the line. We’ll text you when your seat opens, and you’ll have ${CLAIM_HOURS} hours to claim it.`,
+    title: "You’re back on the waitlist.",
+    lede: `The offer has ended, and you’re now at the back of the line. We’ll text you when your seat opens, and you’ll have ${CLAIM_HOURS} hours to claim it.`,
   },
   c: {
     title: "You’re back in line.",
@@ -116,7 +139,7 @@ export const BACK_COPY: Record<"a" | "b" | "c", BackCopy> = {
 };
 export function backCopy(): BackCopy {
   const v = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("backv");
-  return v === "b" || v === "c" ? BACK_COPY[v] : BACK_COPY.a;
+  return v === "a" || v === "c" ? BACK_COPY[v] : BACK_COPY.b;
 }
 
 /* A purchase from the sale, so the page plays the claimed moment rather
@@ -137,40 +160,3 @@ export const saleClaimHere = (): boolean => {
     return false;
   }
 };
-
-/* ══ 48 HOURS EACH (Sam, 25 Nov 2026: "I think we still make the window 48
-   hours even though the promo ends on Tuesday") ═══════════════════════════
-   Each person's Black Friday seat is held for CLAIM_HOURS from the first
-   time they open /claim signed in, never past the sale's end. The start is
-   kept on their own account (user_metadata.bfcm_seat_at, the way the
-   waitlist join is), and on this phone as a fallback; it doesn't have to be
-   airtight (Sam). Past it: their time ran out, back on the waitlist. */
-const SEAT_KEY = (uid: string) => `tp_bfcm_seat_v1_${uid}`;
-
-/** When this account's sale seat opened, if it has. */
-export function saleSeatStart(uid: string, meta: Record<string, unknown> | undefined | null): number | null {
-  const fromMeta = typeof meta?.bfcm_seat_at === "string" ? Date.parse(meta.bfcm_seat_at) : NaN;
-  if (Number.isFinite(fromMeta)) return fromMeta;
-  try {
-    const kept = Number(localStorage.getItem(SEAT_KEY(uid)));
-    if (kept > 0) return kept;
-  } catch {
-    /* Private mode: no fallback. */
-  }
-  return null;
-}
-
-/** Opens it now: on this phone at once, on the account in the background. */
-export function openSaleSeat(uid: string): number {
-  const now = Date.now();
-  try {
-    localStorage.setItem(SEAT_KEY(uid), String(now));
-  } catch {
-    /* Private mode: the account keeps it. */
-  }
-  void supabase.auth.updateUser({ data: { bfcm_seat_at: new Date(now).toISOString() } }).catch(() => undefined);
-  return now;
-}
-
-/** When the seat stops being held: 48 hours on, or the sale's end. */
-export const saleSeatEnds = (startMs: number): number => Math.min(startMs + CLAIM_HOURS * 3_600_000, WAITLIST_SALE_ENDS);
