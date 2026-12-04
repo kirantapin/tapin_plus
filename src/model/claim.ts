@@ -58,7 +58,7 @@ export function claimPreview(): ClaimPreview | null {
    Tapin texts rate), so the gate is the page's, as it is for /vip. Ending
    the policy itself would end those too. */
 export const WAITLIST_SALE_POLICY = "2220e5ff-12b4-422b-9c18-36be156d4021";
-/* REOPENED FOR THE WAITLIST, 24 HOURS (Sam, 2 Dec 2026: "these numbers can
+/* REOPENED FOR THE WAITLIST (Sam, 2 Dec 2026: "these numbers can
    still get Tapin at the black friday rate, but they have 24 hours to claim
    it before it goes away"; "we can do the waitlist sale, the $4.99 for life
    yeah"). One end for everyone, so the page and the text agree; the 48 hours
@@ -67,7 +67,9 @@ export const WAITLIST_SALE_POLICY = "2220e5ff-12b4-422b-9c18-36be156d4021";
    named here, and the page is the only gate (the policy is public). */
 export const WAITLIST_CUTOFF = Date.UTC(2026, 11, 2, 19, 0, 0); // Wed 2 Dec, 2pm EST
 export const WAITLIST_SALE_ENDS = (() => {
-  const end = Date.UTC(2026, 11, 3, 20, 0, 0); // Thu 3 Dec, 3pm EST (Sam, 2 Dec: "it should close seats in 24 hours")
+  /* Reopened on the evening of 3 Dec, after the 3pm close (Sam, 3 Dec 2026:
+     "end of year"). */
+  const end = Date.UTC(2027, 0, 1, 4, 59, 0); // Thu 31 Dec, 11:59pm EST
   /* Local dev: ?wsends=<ISO> moves the end, to see it close. */
   if (import.meta.env.DEV && typeof window !== "undefined") {
     const q = Date.parse(new URLSearchParams(window.location.search).get("wsends") ?? "");
@@ -75,8 +77,9 @@ export const WAITLIST_SALE_ENDS = (() => {
   }
   return end;
 })();
-export const WAITLIST_SALE_ENDS_TEXT = "3pm Eastern on Thursday, December 3";
-export const WAITLIST_SALE_HOURS = 24;
+export const WAITLIST_SALE_ENDS_TEXT = "11:59pm Eastern on Thursday, December 31";
+/** The countdown bar's full length: the reopening to the end. */
+export const WAITLIST_SALE_HOURS = 28 * 24;
 /* Sam, 2 Dec 2026: "let's not have it be the black friday offer, it'd just be
    you're off the waitlist, and the offer is $4.99 for life discoutned from
    $7.99". $7.99 is what Plus costs a month. */
