@@ -125,7 +125,8 @@ export function Page({ title, className, children }: { title: string; className:
 /* ── 2D · Pay / get ── */
 const two = (n: number) => String(n).padStart(2, "0");
 
-function Held({ endsMs, onEnd, hours = CLAIM_HOURS }: { endsMs: number; onEnd: () => void; hours?: number }) {
+/** `price`: a price with an end, not a seat held for this account. */
+function Held({ endsMs, onEnd, hours = CLAIM_HOURS, price = false }: { endsMs: number; onEnd: () => void; hours?: number; price?: boolean }) {
   const r = useEndsAt(endsMs);
   useEffect(() => {
     if (r === null) onEnd();
@@ -133,10 +134,10 @@ function Held({ endsMs, onEnd, hours = CLAIM_HOURS }: { endsMs: number; onEnd: (
   const left = r ? (r.days * 24 + r.hours) * HOUR + r.minutes * 60_000 + r.seconds * 1000 : 0;
   const h = r ? r.days * 24 + r.hours : 0;
   return (
-    <div className="cs-held" role="timer" aria-label={r ? `${h} hours and ${r.minutes} minutes left to claim your seat` : "Your time has ended"}>
+    <div className="cs-held" role="timer" aria-label={r ? price ? `This price ends in ${r.days} days and ${r.hours} hours` : `${h} hours and ${r.minutes} minutes left to claim your seat` : "Your time has ended"}>
       <p className="cs-held-t tnum">
-        <span>Your seat is held</span>
-        <b>{r ? `${h}h ${two(r.minutes)}m ${two(r.seconds)}s left` : "Time’s up"}</b>
+        <span>{price ? "This price ends in" : "Your seat is held"}</span>
+        <b>{r ? price && r.days > 0 ? `${r.days}d ${r.hours}h ${two(r.minutes)}m` : `${h}h ${two(r.minutes)}m ${two(r.seconds)}s${price ? "" : " left"}` : "Time’s up"}</b>
       </p>
       <span className="cs-held-track">
         <i style={{ transform: `scaleX(${Math.max(0, Math.min(1, left / (hours * HOUR)))})` }} />
@@ -865,7 +866,7 @@ export default function ClaimSeat() {
             lede: `Join by ${WAITLIST_SALE_ENDS_TEXT}, and your price is locked in for life.`,
             fine: "Cancel anytime in the Tapin app.",
             up: true,
-            held: <Held endsMs={state.endsMs} onEnd={onEnd} hours={WAITLIST_SALE_HOURS} />,
+            held: <Held endsMs={state.endsMs} onEnd={onEnd} hours={WAITLIST_SALE_HOURS} price />,
             act: { label: "Join Tapin Plus", go: claimNow },
             popupCta: "Join Tapin Plus",
             dock: true,
