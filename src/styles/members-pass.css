@@ -1883,6 +1883,11 @@
   background: var(--cs-live);
   box-shadow: 0 0 0 3px rgba(58, 208, 138, 0.25);
 }
+/* No seats left: the dot goes out. */
+.sp-since[data-full] i {
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: none;
+}
 .sp-cta {
   justify-self: start;
   height: 56px;

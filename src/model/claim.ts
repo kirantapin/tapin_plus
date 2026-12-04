@@ -82,16 +82,25 @@ export const WAITLIST_SALE_ENDS_TEXT = "11:59pm Eastern on Thursday, December 31
 export const WAITLIST_SALE_HOURS = 28 * 24;
 /* Sam, 2 Dec 2026: "let's not have it be the black friday offer, it'd just be
    you're off the waitlist, and the offer is $4.99 for life discoutned from
-   $7.99". $7.99 is what Plus costs a month. */
+   $7.99". Then (4 Dec 2026): "the $4.99 deal should be discounted from
+   $14.99/month which is what it'll go up to beginning of 2027". The page
+   says when, so the struck price reads as the coming price, not a past one
+   (WAITLIST_SALE_WAS_WHEN). */
 export const WAITLIST_SALE_PRICE = "$4.99";
-export const WAITLIST_SALE_WAS = "$7.99";
+export const WAITLIST_SALE_WAS = "$14.99";
+export const WAITLIST_SALE_WAS_WHEN = "Plus goes up to $14.99 a month in January.";
 /* Seats in this round (Sam, 2 Dec 2026: "we have 25 spots, 14 seats are left
    out of the 25"). The 11 taken were sold off the site, so the checkout and
    analytics don't show them. A count Sam gave, as of 2 Dec: change it by hand
    as seats go (a purchase here lowers it too), never by a schedule. */
 export const ROUND_SEATS = 25;
-export const ROUND_SEATS_LEFT = 13; // 14, less the 2:51pm sale on 2 Dec
+/* Sam, 4 Dec 2026: "let's have the seats chip at 0 for now, and we'll reopen
+   in a few days". At 0 the batch is shut: /claim still shows the price, but
+   no button, no checkout and no page policy (ClaimSeat.tsx). Reopen by
+   putting the seats back. */
+export const ROUND_SEATS_LEFT = 0;
 export const roundSeatsLine = `${ROUND_SEATS_LEFT} of ${ROUND_SEATS} seats left`;
+export const roundFull = (): boolean => ROUND_SEATS_LEFT <= 0;
 /** The first close, which the back of the line is counted from. */
 export const BLACK_FRIDAY_CLOSE = Date.UTC(2026, 10, 28, 4, 59, 0); // Fri 27 Nov, 11:59pm EST
 

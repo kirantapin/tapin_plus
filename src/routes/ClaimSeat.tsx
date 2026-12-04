@@ -12,6 +12,7 @@ import {
   WAITLIST_SALE_POLICY,
   WAITLIST_SALE_PRICE,
   WAITLIST_SALE_WAS,
+  WAITLIST_SALE_WAS_WHEN,
   backCopy,
   skipSaleOn,
   backInLine,
@@ -21,6 +22,8 @@ import {
   markSaleClaim,
   readInvite,
   roundSeatsLine,
+  ROUND_SEATS,
+  roundFull,
   saleClaimHere,
   waitlistSaleOn,
   type ClaimPreview,
@@ -297,7 +300,7 @@ export function Questions({ member = false, sale = false }: { member?: boolean; 
     ...(sale
       ? [{
           q: "Who gets this price?",
-          a: `${hasClaimLink() ? "Anyone with this link." : "Everyone who was on the waitlist as of 2pm Eastern on Wednesday, December 2."} It’s ${WAITLIST_SALE_PRICE} a month for life, discounted from ${WAITLIST_SALE_WAS}, until ${WAITLIST_SALE_ENDS_TEXT}. Claim it in time and your price is locked in for as long as you’re a member, even as more places join. You’ll see it before you pay. Cancel anytime in the Tapin app.`,
+          a: `${hasClaimLink() ? "Anyone with this link." : "Everyone who was on the waitlist as of 2pm Eastern on Wednesday, December 2."} It’s ${WAITLIST_SALE_PRICE} a month for life, discounted from ${WAITLIST_SALE_WAS}, until ${WAITLIST_SALE_ENDS_TEXT}. ${WAITLIST_SALE_WAS_WHEN} Claim it in time and your price is locked in for as long as you’re a member, even as more places join. You’ll see it before you pay. Cancel anytime in the Tapin app.`,
         }]
       : []),
     /* A member has claimed already: nothing to explain about claiming. */
@@ -684,7 +687,7 @@ function Split({ copy }: { copy: SplitCopy }) {
               {copy.held}
               {/* The seats left, above the headline (Sam, 2 Dec 2026). */}
               {copy.since && copy.sale ? (
-                <p className="sp-since tnum">
+                <p className="sp-since tnum" data-full={roundFull() ? "" : undefined}>
                   <i aria-hidden="true" />
                   {copy.since}
                 </p>
@@ -772,6 +775,11 @@ function Split({ copy }: { copy: SplitCopy }) {
   );
 }
 
+/* The batch is shut (roundFull, model/claim.ts; Sam, 4 Dec 2026: "we'll
+   reopen in a few days"). */
+const FULL_TITLE = "This batch is full.";
+const FULL_LEDE = `All ${ROUND_SEATS} seats are taken. We’re opening more in a few days. ${WAITLIST_SALE_WAS_WHEN}`;
+
 /* A texted link's own code (?claim=aAJ29fk, Sam, 2 Dec 2026): says which link
    was opened. The current one opens the waitlist's price
    (hasClaimLink, model/claim.ts). */
@@ -797,13 +805,13 @@ export default function ClaimSeat() {
   /* The waitlist's price is said on the page (Sam, 2 Dec 2026: "the offer is
      $4.99 for life discounted from $7.99"). Signed out, the live price isn't
      theirs yet, so only the header says it. */
-  setPriceHidden((sale && kind === "out") || (!sale && skipSaleOn() && kind !== "open" && kind !== "loading"));
+  setPriceHidden((sale && (kind === "out" || roundFull())) || (!sale && skipSaleOn() && kind !== "open" && kind !== "loading"));
   /* The waitlist's price applies only once they've signed in, and are on the
      list or came by the claim link. Everyone else here gets the ordinary price; the page's policy goes
      (model/pagePolicy.ts). */
   useLayoutEffect(() => {
     if (kind === "loading" || kind === "member" || kind === "claimed") return;
-    const want = sale && kind === "sale";
+    const want = sale && kind === "sale" && !roundFull();
     if (want === (pagePolicy() !== null)) return;
     setPagePolicy(WAITLIST_SALE_POLICY, want ? WAITLIST_SALE_ENDS : 0);
     refreshPlusPrice();
@@ -862,14 +870,18 @@ export default function ClaimSeat() {
             proof: true,
             price: true,
             since: roundSeatsLine,
-            title: state.listed ? "You’re off the waitlist." : "Claim your seat.",
-            lede: `Join by ${WAITLIST_SALE_ENDS_TEXT}, and your price is locked in for life.`,
-            fine: "Cancel anytime in the Tapin app.",
+            ...(roundFull()
+              ? { title: FULL_TITLE, lede: FULL_LEDE, popupCta: "Got it" }
+              : {
+                  title: state.listed ? "You’re off the waitlist." : "Claim your seat.",
+                  lede: `${WAITLIST_SALE_WAS_WHEN} Join by ${WAITLIST_SALE_ENDS_TEXT}, and your ${WAITLIST_SALE_PRICE} is locked in for life.`,
+                  fine: "Cancel anytime in the Tapin app.",
+                  act: { label: "Join Tapin Plus", go: claimNow },
+                  popupCta: "Join Tapin Plus",
+                  dock: true,
+                }),
             up: true,
-            held: <Held endsMs={state.endsMs} onEnd={onEnd} hours={WAITLIST_SALE_HOURS} price />,
-            act: { label: "Join Tapin Plus", go: claimNow },
-            popupCta: "Join Tapin Plus",
-            dock: true,
+            held: roundFull() ? undefined : <Held endsMs={state.endsMs} onEnd={onEnd} hours={WAITLIST_SALE_HOURS} price />,
           }}
         />
       </>
@@ -930,6 +942,8 @@ export default function ClaimSeat() {
           },
           popupCta: "Skip the waitlist",
         }
+      : state.kind === "out" && sale && roundFull()
+      ? { sale: true, proof: true, price: true, since: roundSeatsLine, title: FULL_TITLE, lede: FULL_LEDE, up: true, popupCta: "Got it" }
       : state.kind === "out" && sale
       ? {
           sale: true,
