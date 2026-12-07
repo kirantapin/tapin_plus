@@ -256,7 +256,8 @@ export function PayGetLead({ lower = false, held = false }: { lower?: boolean; h
    january price $12.99 too"; was $14.99). */
 /* $14.99, the parents' regular price (17 Nov 2026), so the January line
    and the struck price agree. */
-export const AFTER_HOLIDAY = 14.99;
+/* $8.99 (Sam, 7 Dec 2026: "change /reno and parents to $8.99"). */
+export const AFTER_HOLIDAY = 8.99;
 
 /* ══ THE BLACK FRIDAY–CYBER MONDAY CLOCK (Sam, 25 Nov 2026: "the $4.99
    discounted from $14.99 should be ending after Cyber Monday. We need a

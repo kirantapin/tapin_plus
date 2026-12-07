@@ -54,7 +54,8 @@ export const PARENT_RATE = "Black Friday–Cyber Monday special";
    "let's make the regular price $14.99 btw on the parents page", choosing to
    cross out $14.99 now). True only while a parent without the group rate is
    charged $14.99 a month: Kiran sets that price on the backend. */
-export const PARENT_REGULAR = 14.99;
+/* Sam, 7 Dec 2026: "change /reno and parents to $8.99". */
+export const PARENT_REGULAR = 8.99;
 /* The end of Cyber Monday, 30 November, Blacksburg time (EST): past it
    pagePolicy() stops applying the rate, so the page and the gift's cart both
    sell the ordinary offer (was January 1). ?bfcmend=<ISO> moves it in local
