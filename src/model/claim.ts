@@ -147,6 +147,36 @@ export function hasClaimLink(): boolean {
   return linkHere;
 }
 
+/* SEAT HELD 24 HOURS (Sam, 7 Dec 2026: "the 24 hour countdown should be the
+   main one", "The $4.99 offer ends on dec 31st tho", then picked "A, seat
+   held 24h"). The claim link holds a seat for 24 hours from the first time
+   this browser opened it, never past the offer's end. When it runs out the
+   hold is over on this browser: no button, no checkout. The price itself
+   still runs to Dec 31. Nothing on the server holds seats, so another
+   device or a cleared browser starts a new hold. */
+export const SEAT_HOLD_HOURS = 24;
+const HOLD_KEY = "tp_claim_hold_v1";
+let holdStart: number | null = null;
+/** When this browser's hold on a seat ends. Starts it on the first call. */
+export function seatHoldEnds(now = Date.now()): number {
+  if (holdStart === null) {
+    try {
+      const kept = Number(localStorage.getItem(HOLD_KEY));
+      if (Number.isFinite(kept) && kept > 0 && kept <= now) holdStart = kept;
+      else {
+        holdStart = now;
+        localStorage.setItem(HOLD_KEY, String(now));
+      }
+    } catch {
+      /* No storage (private mode): the hold lasts this visit. */
+      holdStart = now;
+    }
+  }
+  return Math.min(holdStart + SEAT_HOLD_HOURS * 3_600_000, WAITLIST_SALE_ENDS);
+}
+/** The claim link's hold has run out on this browser. */
+export const seatHoldOver = (): boolean => hasClaimLink() && waitlistSaleOn() && !roundFull() && Date.now() >= seatHoldEnds();
+
 /** On the list when the offer reopened: the offer is theirs. */
 export function inWaitlistSale(meta: Record<string, unknown> | undefined | null): boolean {
   if (typeof meta?.waitlist_at !== "string") return false;

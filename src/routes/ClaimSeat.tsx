@@ -19,6 +19,9 @@ import {
   backInLine,
   claimPreview,
   hasClaimLink,
+  seatHoldEnds,
+  seatHoldOver,
+  SEAT_HOLD_HOURS,
   inWaitlistSale,
   markSaleClaim,
   readInvite,
@@ -56,7 +59,7 @@ import { useMedia } from "../shell/useMedia";
 
 const HOUR = 3_600_000;
 
-type State = { kind: "loading" } | { kind: "out" } | { kind: "member" } | { kind: "claimed" } | { kind: "open"; invite: SeatInvite } | { kind: "sale"; endsMs: number; listed: boolean } | { kind: "ended" } | { kind: "listed"; since?: number; back?: boolean } | { kind: "none" };
+type State = { kind: "loading" } | { kind: "out" } | { kind: "member" } | { kind: "claimed" } | { kind: "open"; invite: SeatInvite } | { kind: "sale"; endsMs: number; listed: boolean } | { kind: "ended" } | { kind: "listed"; since?: number; back?: boolean } | { kind: "none" } | { kind: "holdOut" };
 
 const PREVIEW_ENDS = Date.now() + (CLAIM_HOURS * HOUR - 61_000);
 
@@ -84,18 +87,18 @@ function useClaimState(preview: ClaimPreview | null): [State, () => void] {
     if (preview === "open") return [endedNow ? { kind: "ended" } : { kind: "open", invite: { openedMs: PREVIEW_ENDS - CLAIM_HOURS * HOUR, endsMs: PREVIEW_ENDS } }, onEnd];
     if (preview === "listed") return [{ kind: "listed", since: Date.now() }, onEnd];
     if (preview === "back") return [{ kind: "listed", since: BLACK_FRIDAY_CLOSE, back: true }, onEnd];
-    if (preview === "sale") return [waitlistSaleOn() ? { kind: "sale", endsMs: WAITLIST_SALE_ENDS, listed: true } : { kind: "listed", since: BLACK_FRIDAY_CLOSE, back: true }, onEnd];
+    if (preview === "sale") return [waitlistSaleOn() ? { kind: "sale", endsMs: hasClaimLink() ? seatHoldEnds() : WAITLIST_SALE_ENDS, listed: true } : { kind: "listed", since: BLACK_FRIDAY_CLOSE, back: true }, onEnd];
     return [{ kind: preview } as State, onEnd];
   }
   if (userSession === undefined) return [{ kind: "loading" }, onEnd];
-  if (!userSession) return [{ kind: "out" }, onEnd];
+  if (!userSession) return [hasClaimLink() && (seatHoldOver() || (endedNow && waitlistSaleOn())) ? { kind: "holdOut" } : { kind: "out" }, onEnd];
   if (subscribed === null || !fresh) return [{ kind: "loading" }, onEnd];
   const invite = readInvite(fresh.app);
   /* A member who came by a seat has just claimed it (or claimed it before):
      the moment, then the way to the app. Any other member: their pass. */
   if (subscribed === true) return [invite || saleClaimHere() ? { kind: "claimed" } : { kind: "member" }, onEnd];
   /* Anyone with the claim link gets the waitlist's price (Sam, 2 Dec 2026). */
-  if (waitlistSaleOn() && hasClaimLink()) return [{ kind: "sale", endsMs: WAITLIST_SALE_ENDS, listed: onWaitlist(fresh.user) }, onEnd];
+  if (waitlistSaleOn() && hasClaimLink()) return [seatHoldOver() || endedNow ? { kind: "holdOut" } : { kind: "sale", endsMs: seatHoldEnds(), listed: onWaitlist(fresh.user) }, onEnd];
   if (invite && invite.endsMs > Date.now() && !endedNow) return [{ kind: "open", invite }, onEnd];
   if (invite) return [{ kind: "ended" }, onEnd];
   /* The waitlist's price, for those on the list (model/claim.ts). */
@@ -807,7 +810,7 @@ export default function ClaimSeat() {
   /* The waitlist's price is said on the page (Sam, 2 Dec 2026: "the offer is
      $4.99 for life discounted from $7.99"). Signed out, the live price isn't
      theirs yet, so only the header says it. */
-  setPriceHidden((sale && (kind === "out" || roundFull())) || (!sale && skipSaleOn() && kind !== "open" && kind !== "loading"));
+  setPriceHidden(kind === "holdOut" || (sale && (kind === "out" || roundFull())) || (!sale && skipSaleOn() && kind !== "open" && kind !== "loading"));
   /* The waitlist's price applies only once they've signed in, and are on the
      list or came by the claim link. Everyone else here gets the ordinary price; the page's policy goes
      (model/pagePolicy.ts). */
@@ -883,7 +886,7 @@ export default function ClaimSeat() {
                   dock: true,
                 }),
             up: true,
-            held: roundFull() ? undefined : <Held endsMs={state.endsMs} onEnd={onEnd} hours={WAITLIST_SALE_HOURS} price />,
+            held: roundFull() ? undefined : hasClaimLink() ? <Held endsMs={state.endsMs} onEnd={onEnd} hours={SEAT_HOLD_HOURS} /> : <Held endsMs={state.endsMs} onEnd={onEnd} hours={WAITLIST_SALE_HOURS} price />,
           }}
         />
       </>
@@ -953,8 +956,9 @@ export default function ClaimSeat() {
           price: true,
           since: roundSeatsLine,
           title: hasClaimLink() ? "Claim your seat." : "You’re off the waitlist.",
+          held: hasClaimLink() ? <Held endsMs={seatHoldEnds()} onEnd={onEnd} hours={SEAT_HOLD_HOURS} /> : undefined,
           lede: hasClaimLink()
-            ? `Sign in with your phone number and claim this price by ${WAITLIST_SALE_ENDS_TEXT}.`
+            ? `Sign in with your phone number to claim it. The ${WAITLIST_SALE_PRICE} price runs until ${WAITLIST_SALE_ENDS_TEXT}.`
             : `Sign in with the number you joined the waitlist with and claim this price by ${WAITLIST_SALE_ENDS_TEXT}.`,
           fine: hasClaimLink() ? undefined : "For everyone on the waitlist as of 2pm Eastern on December 2.",
           up: true,
@@ -967,6 +971,8 @@ export default function ClaimSeat() {
            of both (28 Nov 2026; it was "You're up. A Tapin Plus seat just
            opened for you."). */
         { title: "Sign in to see your seat.", lede: "Use the number you joined the waitlist with. If your seat is open, you can claim it straight away.", fine: `An open seat is held for ${CLAIM_HOURS} hours. After that, it goes to the next person in line.`, up: true, act, popupCta: "Sign in to claim" }
+      : state.kind === "holdOut"
+      ? { title: `Your ${SEAT_HOLD_HOURS} hours ran out.`, lede: "Your hold on a seat has ended, and the seat went back into this batch.", up: false, popupCta: "Got it" }
       : state.kind === "ended"
         ? { title: `Your ${CLAIM_HOURS} hours ran out.`, lede: "Your seat went to the next person in line. You’re back on the waitlist, and we’ll text you when another seat opens.", up: false, popupCta: "Got it" }
         : state.kind === "listed" && state.back
