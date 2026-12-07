@@ -12,6 +12,7 @@ import {
   WAITLIST_SALE_POLICY,
   WAITLIST_SALE_PRICE,
   WAITLIST_SALE_WAS,
+  WAITLIST_SALE_NAME,
   WAITLIST_SALE_WAS_WHEN,
   backCopy,
   skipSaleOn,
@@ -693,6 +694,7 @@ function Split({ copy }: { copy: SplitCopy }) {
                 </p>
               ) : null}
               <h1 className="sp-h">{copy.title}</h1>
+              {copy.price ? <p className="sp-name">{WAITLIST_SALE_NAME}</p> : null}
               {copy.price ? (
                 <p className="sp-price tnum">
                   <b>{WAITLIST_SALE_PRICE}</b>
