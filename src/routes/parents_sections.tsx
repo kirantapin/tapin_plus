@@ -10,7 +10,7 @@ import { PREVIEW_STUDENT_VOICES, PREVIEW_VOICES, STUDENT_VOICES, VOICES } from "
 import { AppLink } from "../shell/GetTheApp";
 import { useEventTracking } from "../context/event_tracking_context";
 import { REFUND_LEAD, refundAnswer, refundIf, refundRule } from "../model/refundWords";
-import { MONTHLY_CREDIT_NAMES, MONTHLY_CREDIT_SPOTS, MONTHLY_CREDIT_TOTAL, WEEKLY_ONLY_NAMES, hasMonthlyCredit } from "../model/monthlyCredit";
+import { MONTHLY_CREDIT_NAMES, MONTHLY_CREDIT_SPOTS, MONTHLY_CREDIT_TOTAL, hasMonthlyCredit } from "../model/monthlyCredit";
 import { useEndsAt, shortClock, spokenClock } from "../model/deadline";
 import { CREDIT, Chevron, DOOR, FlatMark, GLYPHS, Glyph, LUNCH, PARENT_RATE, PARENT_REGULAR, PARENTS_LAUNCH_ENDS, PARENTS_SALE_FROM, PERCENT, PLACES, lineLabel, money, money0, reducedMotion, useParentPrice, type Audience, type PhoneOrder } from "./parents_kit";
 
@@ -1610,11 +1610,11 @@ export function CheckoutPhone({
             </p>
           ) : student ? (
             <p className="tpp-math">
-              <b>{money0(CREDIT)}</b> every month at {MONTHLY_CREDIT_NAMES}, on eligible items. At {WEEKLY_ONLY_NAMES}, <b>{money0(CREDIT)} back</b> every week you spend $10.
+              <b>{money0(CREDIT)}</b> every month at {MONTHLY_CREDIT_NAMES}, on eligible items. And <b>{money0(CREDIT)} back</b> every week you spend $10, at every Plus spot.
             </p>
           ) : (
             <p className="tpp-math">
-              ${CREDIT} every month at {MONTHLY_CREDIT_NAMES}, on eligible items. At {WEEKLY_ONLY_NAMES}, ${CREDIT} back every week they spend $10. Alcohol is never discounted.
+              ${CREDIT} every month at {MONTHLY_CREDIT_NAMES}, on eligible items. And ${CREDIT} back every week they spend $10, at every Plus spot. Alcohol is never discounted.
             </p>
           )}
         </div>

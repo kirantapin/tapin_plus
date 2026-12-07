@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { ValueThree } from "../shell/ValueVersions";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { supabase } from "../supabase";
 import { useAuth } from "../context/auth_context";
@@ -45,7 +46,7 @@ import { Benefits, Foot, GetApp, Pass, useFour } from "./MembersPass";
 import { faqFor, refundFaq } from "./PlusHome";
 import { CheckoutPhone, HowPhone } from "./parents_sections";
 import { MONTHLY_CREDIT_NAMES, MONTHLY_CREDIT_TOTAL } from "../model/monthlyCredit";
-import { DeskGrid, DeskReels, DeskSonarV } from "./ClaimDesk";
+import { DeskGrid, DeskSonarV } from "./ClaimDesk";
 import { AppLink } from "../shell/GetTheApp";
 import { useMedia } from "../shell/useMedia";
 
@@ -160,12 +161,6 @@ const SHIELD = (
   </svg>
 );
 
-/* "The average student saves $60 a month at places they already go" (Sam,
-   19 Nov 2026). Said as "about", with its basis, as the checkout says it:
-   it's our estimate, not a measured member average (Plus is weeks old).
-   Swap in the real average once there are months of members. */
-const WORTH_NOTE = "*Our estimate for about $100 a month of orders at Plus spots.";
-
 const Chevron = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -182,11 +177,6 @@ const Chevron = () => (
    lines, about $60 at its foot with a one-line basis. The refund as one
    line under it. Then the main page's phone, playing a real $5 order at
    each place, and what the credit goes on. */
-const TICK = (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="m6.5 12.5 3.6 3.6 7.4-7.6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
 
 function Value({ desk = false }: { desk?: boolean }) {
   const { price } = usePlusPriceLoad();
@@ -196,80 +186,12 @@ function Value({ desk = false }: { desk?: boolean }) {
   /* The Black Friday price isn't said on the page; the checkout shows it at
      the pay step (model/priceGate.ts). */
   const hidePay = priceHidden();
-  const extras = (
-    <ul className="cv-c-more">
-      <li>
-        {TICK}
-        <span>
-          <b>$5 back</b> every week you spend $10, at all five Plus spots
-        </span>
-      </li>
-      <li>
-        {TICK}
-        <span>
-          <b>15% off</b> your other orders, once a day
-        </span>
-      </li>
-      <li>
-        {TICK}
-        <span>
-          <b>Deals</b> at Crumbl, Italiano’s and Playa Bowls
-        </span>
-      </li>
-    </ul>
-  );
+  /* Sam picked the three verbs (7 Dec 2026, shell/ValueVersions.tsx), on a
+     phone and a computer alike. */
+  void desk;
   return (
     <>
-      {desk ? (
-        <>
-          <DeskReels note={WORTH_NOTE} />
-          <div className="dk-extras">{extras}</div>
-        </>
-      ) : (
-      <section className="cv cv-c tnum" aria-label="What you pay and what you get">
-        <div className="cv-c-pair" data-solo={hidePay ? "" : undefined} style={price ? undefined : { visibility: "hidden" }}>
-          {hidePay ? null : (
-            <div>
-              <small>You pay</small>
-              <b>{same ? monthly : first}</b>
-              <span>{same ? "a month" : price?.firstFor === "forever" ? "a month, for life" : `first month, then ${monthly}`}</span>
-            </div>
-          )}
-          <div className="cv-c-get">
-            <small>You get</small>
-            <b>{MONTHLY_CREDIT_TOTAL}</b>
-            <span>every month, $5 each at {MONTHLY_CREDIT_NAMES}, on eligible items</span>
-          </div>
-        </div>
-        <ul className="cv-c-more">
-          <li>
-            {TICK}
-            <span>
-              <b>$5 back</b> every week you spend $10, at all five Plus spots
-            </span>
-          </li>
-          <li>
-            {TICK}
-            <span>
-              <b>15% off</b> your other orders, once a day
-            </span>
-          </li>
-          <li>
-            {TICK}
-            <span>
-              <b>Deals</b> at Crumbl, Italiano’s and Playa Bowls
-            </span>
-          </li>
-        </ul>
-        <div className="cv-c-worth">
-          <span>
-            Save about<sup>*</sup>
-          </span>
-          <b>$60 a month</b>
-          <small>{WORTH_NOTE}</small>
-        </div>
-      </section>
-      )}
+      <ValueThree pay={hidePay || !price ? null : same ? monthly : first} />
       {/* The refund in one line; the full rule is in the questions. */}
       <p className="cv-promise">
         {SHIELD}
