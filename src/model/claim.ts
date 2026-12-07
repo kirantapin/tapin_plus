@@ -97,8 +97,9 @@ export const ROUND_SEATS = 25;
 /* Sam, 4 Dec 2026: "let's have the seats chip at 0 for now, and we'll reopen
    in a few days". At 0 the batch is shut: /claim still shows the price, but
    no button, no checkout and no page policy (ClaimSeat.tsx). Reopen by
-   putting the seats back. */
-export const ROUND_SEATS_LEFT = 0;
+   putting the seats back. Sam, 7 Dec 2026: "can you have 3 available seats
+   instead of 0?" */
+export const ROUND_SEATS_LEFT = 3;
 export const roundSeatsLine = `${ROUND_SEATS_LEFT} of ${ROUND_SEATS} seats left`;
 export const roundFull = (): boolean => ROUND_SEATS_LEFT <= 0;
 /** The first close, which the back of the line is counted from. */
