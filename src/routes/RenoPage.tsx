@@ -43,7 +43,9 @@ const POLICY = "2220e5ff-12b4-422b-9c18-36be156d4021";
 export const RENO_PRESALE_ENDS = Date.UTC(2027, 0, 1, 7, 59, 0);
 export const RENO_PRESALE_POLICY = POLICY;
 const PRICE = "$4.99";
-const WAS = "$14.99";
+/* Sam, 7 Dec 2026: "change /reno and parents to $8.99" (Plus goes to
+   $8.99 in January, as on /claim). */
+const WAS = "$8.99";
 const CREDIT = 5;
 const PERCENT = 15;
 
