@@ -94,6 +94,10 @@ export const WAITLIST_SALE_HOURS = 28 * 24;
 export const WAITLIST_SALE_NAME = "End of year special";
 export const WAITLIST_SALE_PRICE = "$4.99";
 export const WAITLIST_SALE_WAS = "$8.99";
+/** The same, as a number: what the checkout strikes for this offer
+ *  (Sam, 8 Dec 2026: "the pop up modal on the claim page should be
+ *  discouting from 8.99"). */
+export const WAITLIST_SALE_WAS_USD = 8.99;
 export const WAITLIST_SALE_WAS_WHEN = "Plus goes up to $8.99 a month in January.";
 /* Seats in this round (Sam, 2 Dec 2026: "we have 25 spots, 14 seats are left
    out of the 25"). The 11 taken were sold off the site, so the checkout and
