@@ -1896,7 +1896,7 @@ export default function PlusHome({ placeId, bandSrc, bandPos, group }: { placeId
           /* INVITE ONLY (model/waitlist.ts): in the offer card's place, how
              to get in. No price: there's nothing to buy here. */
           <section className="tpa-module tpa-offer tpu-wl-card" aria-labelledby="tpu-wl-h">
-            <img className="tpa-offer-mark" src={PAPER_MARK} alt="" width="76" height="60" decoding="async" />
+            {/* No paper Plus mark here (Sam, 7 Dec 2026: "we can get rid of this"). */}
             <p className="tpa-member-kicker">{waitlistCountLine() ? `Invite only · ${waitlistCountLine()}` : "Invite only"}</p>
             <h2 id="tpu-wl-h" className="tpa-h2">
               {listed ? "You’re on the list" : "All Tapin Plus seats are gone"}
