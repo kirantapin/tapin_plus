@@ -131,21 +131,31 @@ export const REQUEUED_AT = "waitlist_requeued_at";
    claim link, claim their seat"): the link's code opens the offer, on the
    waitlist or not. Kept for the tab, so signing in or a reload doesn't lose
    it. /claim without the code is as before. */
-const CLAIM_LINK = "KTbkFW8";
+/* Each code is its own link, with its own 24-hour hold (HOLD_KEY below).
+   Sam, 8 Dec 2026: "I need a fresh link that works please": KLjeuuP. The
+   first, KTbkFW8 (texted 2 Dec), still works. */
+const CLAIM_LINKS: ReadonlyArray<string> = ["KTbkFW8", "KLjeuuP"];
 const LINK_KEY = "tp_claim_link_v1";
-let linkHere = false;
-export function hasClaimLink(): boolean {
-  if (typeof window === "undefined") return false;
-  if (linkHere) return true;
-  linkHere = new URLSearchParams(window.location.search).get("claim") === CLAIM_LINK;
+let linkHere: string | null = null;
+/** The claim link this tab came by, or null. */
+function claimLinkCode(): string | null {
+  if (typeof window === "undefined") return null;
+  if (linkHere) return linkHere;
+  const q = new URLSearchParams(window.location.search).get("claim");
+  linkHere = q && CLAIM_LINKS.includes(q) ? q : null;
   try {
-    if (linkHere) sessionStorage.setItem(LINK_KEY, "1");
-    else linkHere = sessionStorage.getItem(LINK_KEY) === "1";
+    if (linkHere) sessionStorage.setItem(LINK_KEY, linkHere);
+    else {
+      /* "1" is what the first version kept: that was KTbkFW8. */
+      const kept = sessionStorage.getItem(LINK_KEY);
+      linkHere = kept === "1" ? CLAIM_LINKS[0] : kept && CLAIM_LINKS.includes(kept) ? kept : null;
+    }
   } catch {
     /* Private mode: the address still says it. */
   }
   return linkHere;
 }
+export const hasClaimLink = (): boolean => claimLinkCode() !== null;
 
 /* SEAT HELD 24 HOURS (Sam, 7 Dec 2026: "the 24 hour countdown should be the
    main one", "The $4.99 offer ends on dec 31st tho", then picked "A, seat
@@ -155,17 +165,23 @@ export function hasClaimLink(): boolean {
    still runs to Dec 31. Nothing on the server holds seats, so another
    device or a cleared browser starts a new hold. */
 export const SEAT_HOLD_HOURS = 24;
-const HOLD_KEY = "tp_claim_hold_v1";
+/* One hold per link: the first link keeps the key it always had, so holds
+   already running on it are unchanged. */
+const holdKey = (): string => {
+  const code = claimLinkCode();
+  return !code || code === CLAIM_LINKS[0] ? "tp_claim_hold_v1" : `tp_claim_hold_v1_${code}`;
+};
 let holdStart: number | null = null;
 /** When this browser's hold on a seat ends. Starts it on the first call. */
 export function seatHoldEnds(now = Date.now()): number {
   if (holdStart === null) {
     try {
-      const kept = Number(localStorage.getItem(HOLD_KEY));
+      const key = holdKey();
+      const kept = Number(localStorage.getItem(key));
       if (Number.isFinite(kept) && kept > 0 && kept <= now) holdStart = kept;
       else {
         holdStart = now;
-        localStorage.setItem(HOLD_KEY, String(now));
+        localStorage.setItem(key, String(now));
       }
     } catch {
       /* No storage (private mode): the hold lasts this visit. */
