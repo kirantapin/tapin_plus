@@ -17,7 +17,8 @@ import { CREDIT, GLYPHS, Glyph, PERCENT, PLACES } from "../routes/parents_kit";
    button on a phone); "Good to know" ends with the way to reach a person.
    No two-column frame, no card inside a card. Styles: styles/account.css. */
 
-const COLLAGE = asset("/collage/blacksburg.webp");
+/* The flat town art (Sam, 7 Dec 2026: "we need to update this card as well"). */
+const COLLAGE = asset("/collage/blacksburg-day-full.webp");
 const PAPER_MARK = asset("/brand/plus-paper-mark.svg");
 const APP_ICON = asset("/brand/tapin-app-icon.png");
 const TERMS_URL = "https://go.tapin.app/terms-and-conditions";
