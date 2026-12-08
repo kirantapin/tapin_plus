@@ -23,8 +23,6 @@ import { Founders } from "../shell/Founders";
 import { refreshPlusPrice, firstFigure, firstForever, firstLasts, firstMonthLine, firstTerm, usd, usePlusPriceLoad } from "../model/plus";
 import { inviteExpected, inviteFor, type Invite } from "../model/invite";
 import InviteHero from "../shell/InviteHero";
-import { MapHero } from "../shell/MapHero";
-import "../styles/map-hero.css";
 import { WW_HEROES, wwHeroProps, wwHeroVariant } from "../model/wwHeroTest";
 import HowSheet from "../shell/HowSheet";
 import { openPlusCheckout, openPlusWaitlist, usePlusCheckoutOpen } from "../shell/PlusCheckout";
@@ -1227,8 +1225,6 @@ export default function PlusHome({ placeId, bandSrc, bandPos, group }: { placeId
      held column stays shorter than the window; on a phone, a rail under
      the list. */
   const desk = useMedia("(min-width: 1024px)");
-  /* The map header (shell/MapHero.tsx) on the waitlist home; ?maphero=0 shows the band as it was. */
-  const mapHome = wait && !place && !group && new URLSearchParams(window.location.search).get("maphero") !== "0";
   /* To Members and back, a fade with a very slight zoom (Sam, 3 Nov 2026:
      "a smooth fade. And like a zoom out / zoom in very subtle"): this page
      eases back a touch as it fades, Members arrives a touch large and
@@ -1464,7 +1460,7 @@ export default function PlusHome({ placeId, bandSrc, bandPos, group }: { placeId
       {/* Members get the same bar, with their own line, so the header above
           is the same card signed in or out (Sam, 10 Nov 2026: "the page
           header looks different when signed in??"). */}
-      {mapHome ? null : wait ? (
+      {wait ? (
         /* Invite only, said first (model/waitlist.ts). */
         <aside className="tpa-wbar tpa-pbar" aria-label="Tapin Plus is invite only">
           <i className="tpa-pbar-dot" aria-hidden="true" />
@@ -1488,23 +1484,6 @@ export default function PlusHome({ placeId, bandSrc, bandPos, group }: { placeId
           <span className="tpa-pbar-short">{member ? "You’re one of 500+ VT students on Plus" : "Join 500+ Virginia Tech students on Plus"}</span>
         </aside>
       )}
-      {mapHome ? (
-        /* The map header (shell/MapHero.tsx, Sam, 7 Dec 2026): the waitlist
-           home only for now, to match go.tapin.app/pages/plus. */
-        <MapHero
-          heroRef={bandRef}
-          mark={<LiveMark />}
-          onMembers={toMembers}
-          title={<>Tapin Plus is<br />invite only&nbsp;now</>}
-          sub={<>One membership for all your favorites in Blacksburg. Join the waitlist to get&nbsp;in.</>}
-          act={
-            <button type="button" className="tpa-cta tpa-cta-white" onClick={(e) => join("band", e.currentTarget)}>
-              {joinLabel}
-            </button>
-          }
-          aside={listed ? "You’re on the list. We’ll text you when your spot opens." : "Spots open a few at a time. We text you when yours\u00a0does."}
-        />
-      ) : (
       <header
         ref={bandRef}
         className={`tpa-band${auditHome || memberHome || (wait && !place && !group) ? " tpu-band" : ""}`}
@@ -1785,7 +1764,6 @@ export default function PlusHome({ placeId, bandSrc, bandPos, group }: { placeId
           </div>
         </div>
       </header>
-      )}
 
       <main ref={sheetRef} className="tpa-sheet">
         {/* $5 UNLOCKED AT EACH SPOT (Sam, 9 Nov 2026: "a small section right
