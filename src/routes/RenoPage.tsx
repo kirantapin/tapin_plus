@@ -63,7 +63,8 @@ const photo = (id: string) => asset(`/reno/${id}.jpg`);
 const logo = (id: string) => asset(`/reno/${id}-logo.jpg`);
 const LOGOS = PLACES.map((p) => ({ id: p.id, logo: logo(p.id) }));
 const TOTAL = `$${PLACES.length * CREDIT}`;
-const COLLAGE = asset("/groups/reno.webp");
+/* The flat town art (Sam, 7 Dec 2026). */
+const COLLAGE = asset("/groups/reno-day.webp");
 const PAPER_MARK = asset("/brand/plus-paper-mark.svg");
 const list = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
 const BARS = list(PLACES.filter((p) => p.bar).map((p) => p.name));

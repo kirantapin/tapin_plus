@@ -9742,3 +9742,55 @@ a.hk-link:focus-visible {
     width: 100%;
   }
 }
+
+/* THE FLAT TOWN ART (Sam, 7 Dec 2026: "just use the new tapin plus place
+   images"): the scene, cropped at its horizon, runs across the top at its own
+   shape; the words sit under it on the town's plain ground, never over the
+   hills, so it needs no photo shade. */
+.tpa-band:has(> .tpa-band-art[src*="-day.webp"]) {
+  height: auto;
+  min-height: 0 !important;
+  /* The page's band rules pad the top for the pills; the scene sits under
+     them instead. */
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.tpa-band:has(> .tpa-band-art[src*="blacksburg-day.webp"]) {
+  background: #794120;
+}
+.tpa-band:has(> .tpa-band-art[src*="reno-day.webp"]) {
+  background: #1f3e8c;
+}
+.tpa-band:has(> .tpa-band-art[src*="-day.webp"])::after {
+  display: none;
+}
+.tpa-band > .tpa-band-art[src*="-day.webp"] {
+  position: relative;
+  display: block;
+  height: auto;
+  aspect-ratio: 3000 / 790;
+}
+.tpa-band:has(> .tpa-band-art[src*="-day.webp"]) > .tpa-band-title {
+  position: relative;
+  inset: auto;
+  margin: 0 var(--gutter);
+  padding: 16px 0 28px;
+}
+/* A phone: the scene at a readable height, cropped from the left so the
+   landmark sits clear of the Members pill. */
+@media (max-width: 1023.98px) {
+  .tpa-band > .tpa-band-art[src*="-day.webp"] {
+    height: 168px;
+    aspect-ratio: auto;
+    object-fit: cover;
+    object-position: 100% 100%;
+  }
+}
+@media (min-width: 1024px) {
+  .tpa-band:has(> .tpa-band-art[src*="-day.webp"]) > .tpa-band-title {
+    margin: 0 40px;
+    padding: 20px 0 40px;
+  }
+}
