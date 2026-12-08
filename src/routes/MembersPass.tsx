@@ -5,7 +5,7 @@ import { asset } from "../asset";
 import { useAuth } from "../context/auth_context";
 import { useEventTracking } from "../context/event_tracking_context";
 import { AppQr, AppleGlyph, appHref, device } from "../shell/GetTheApp";
-import { CREDIT, PERCENT, PLACES } from "./parents_kit";
+import { CREDIT, FlatMark, PERCENT, PLACES } from "./parents_kit";
 import { plusPageBack } from "../model/backTo";
 import { refundAnswer } from "../model/refundWords";
 
@@ -24,8 +24,8 @@ import { refundAnswer } from "../model/refundWords";
    (routes/MembersSplit.tsx); this file keeps the pieces it, /claim and the
    parents' account share. */
 
-const COLLAGE = asset("/collage/blacksburg.webp");
-const PAPER_MARK = asset("/brand/plus-paper-mark.svg");
+/* The flat town art (Sam, 7 Dec 2026: "we need to update this card as well"). */
+const COLLAGE = asset("/collage/blacksburg-day-full.webp");
 const MAIL = "mailto:support@tapin.app";
 const TERMS_URL = "https://go.tapin.app/terms-and-conditions";
 const PRIVACY_URL = "https://go.tapin.app/privacy-policy";
@@ -200,7 +200,8 @@ export function Pass({ active, who, whoLabel }: { active: boolean; who?: string;
     <section className={active ? "mv-pass" : "mv-pass mv-pass-guest"} aria-label={active ? "Your Tapin Plus membership" : "Tapin Plus Blacksburg"}>
       <img className="mv-pass-art" src={COLLAGE} alt="" decoding="async" />
       <div className="mv-pass-head">
-        <img className="mv-pass-mark" src={PAPER_MARK} alt="" width="56" height="44" decoding="async" />
+        {/* The Plus mark in plain white (Sam, 7 Dec 2026). */}
+        <FlatMark className="mv-pass-mark" />
         {active ? (
           <p className="mv-pass-live">
             <i aria-hidden="true" />
