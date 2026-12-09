@@ -31,8 +31,10 @@ import "../styles/reno.css";
    ordinary price. The $14.99 is Sam's: what Reno is said to cost after.
 
    THE BENEFITS (Sam, 9 Dec 2026: "the $5 credit is weekly the 15% off is
-   daily"): $5 credit every week and 15% off every day at Rolled Mountain,
-   Good Days, Dubs and Dorinda's; a free beer with a purchase at Lead Dog
+   daily"; "it's $10 for the $5 weekly"): $5 credit every week when you
+   spend $10, and 15% off every day, at Rolled Mountain,
+   Good Days, Dubs and Dorinda's; a free beer with a purchase, once a day
+   ("it's once a day"), 21+, at Lead Dog
    Tap Room; points on everything. No "$5 back" in Reno. Kiran sets them up
    at each place; the questions say they switch on as each spot goes live.
 
@@ -49,6 +51,8 @@ const PRICE = "$4.99";
 const WAS = "$8.99";
 const CREDIT = 5;
 const PERCENT = 15;
+/** The spend that unlocks the week's $5 (Sam, 9 Dec 2026). */
+const MIN = 10;
 
 /* perk: what Plus gets you there, when it isn't the $5 a week and 15%. */
 type RenoPlace = { id: string; name: string; kind: string; bar?: boolean; perk?: string };
@@ -59,7 +63,7 @@ const PLACES: RenoPlace[] = [
   /* Sam, 9 Dec 2026: Dorinda's in, Crazy D's out; photo and mark from
      dorindaschocolates.com. */
   { id: "dorindaschocolates", name: "Dorinda’s Chocolates", kind: "Chocolatier" },
-  { id: "leaddogbrewing", name: "Lead Dog Tap Room", kind: "Brewery & taproom", bar: true, perk: "Free beer with a purchase" },
+  { id: "leaddogbrewing", name: "Lead Dog Tap Room", kind: "Brewery & taproom", bar: true, perk: "Free beer daily with a purchase" },
 ];
 /** The places where Plus is $5 a week and 15% off. */
 const CREDIT_PLACES = PLACES.filter((p) => !p.perk);
@@ -88,11 +92,11 @@ const FAQ: { q: string; a: ReactNode }[] = [
   { q: "How do I cancel and get a refund?", a: `Cancel anytime in the Tapin app. ${refundAnswer("student")}` },
   {
     q: "How does it work?",
-    a: `Get $${CREDIT} to spend every week at ${CREDIT_NAMES}, and save ${PERCENT}% on your other orders there, every day. At ${PERK_LEAD?.name}, get a free beer with a purchase (21+). Everything you order earns points.`,
+    a: `Get $${CREDIT} every week at each of ${CREDIT_NAMES} when you spend $${MIN} there, and save ${PERCENT}% on your other orders there, every day. At ${PERK_LEAD?.name}, get a free beer with a purchase, once a day (21+). Everything you order earns points.`,
   },
   {
     q: "Are the bars included? How does credit work there?",
-    a: `Yes. At ${CREDIT_BARS}, order on Tapin and show your phone; your $${CREDIT} credit and the ${PERCENT}% go on anything but alcohol. At ${PERK_LEAD?.name}, Plus gets you a free beer with a purchase, 21+ with ID. Everything you order earns points, which you can trade for rewards.`,
+    a: `Yes. At ${CREDIT_BARS}, order on Tapin and show your phone; your $${CREDIT} credit and the ${PERCENT}% go on anything but alcohol. At ${PERK_LEAD?.name}, Plus gets you a free beer with a purchase, once a day, 21+ with ID. Everything you order earns points, which you can trade for rewards.`,
   },
   {
     q: "Does my credit roll over? Can I use it with the 15%?",
@@ -314,7 +318,7 @@ export default function RenoPage() {
                       <span className="tpa-place-words">
                         <b>{v.name}</b>
                         <small>{v.kind}</small>
-                        <small className="tpa-place-perk">{v.perk ?? `$${CREDIT} a week · Save ${PERCENT}%`}</small>
+                        <small className="tpa-place-perk">{v.perk ?? `$${CREDIT} a week on $${MIN} · Save ${PERCENT}%`}</small>
                       </span>
                     </span>
                   </div>
@@ -327,9 +331,9 @@ export default function RenoPage() {
               <p>
                 <b className="tnum">
                   Get ${CREDIT}
-                  <br className="tps-ladder-br" /> to spend
+                  <br className="tps-ladder-br" /> credit
                 </b>
-                <span>at each spot every&nbsp;week.</span>
+                <span>at each spot every week when you spend&nbsp;${MIN}.</span>
               </p>
             </li>
             <li>
@@ -341,7 +345,7 @@ export default function RenoPage() {
             <li>
               <p>
                 <b>Free beer</b>
-                <span>at {PERK_LEAD?.name} with a purchase,&nbsp;21+.</span>
+                <span>at {PERK_LEAD?.name} with a purchase, once a day,&nbsp;21+.</span>
               </p>
             </li>
           </ol>
@@ -363,7 +367,7 @@ export default function RenoPage() {
               <div className="ov-c-row ov-c-get">
                 <span>You get</span>
                 <b className="tnum">{TOTAL}</b>
-                <small className="tnum">to spend every week, ${CREDIT} at each spot</small>
+                <small className="tnum">every week, ${CREDIT} at each spot when you spend ${MIN}</small>
                 <ul className="ov-c-more tnum">
                   <li>
                     <Percent />
@@ -371,7 +375,7 @@ export default function RenoPage() {
                   </li>
                   <li>
                     <Pint />
-                    Free beer at {PERK_LEAD?.name}, 21+
+                    Free beer daily at {PERK_LEAD?.name}, 21+
                   </li>
                 </ul>
               </div>
@@ -458,8 +462,8 @@ export default function RenoPage() {
 
         <footer className="tpa-foot">
           <p>
-            Get ${CREDIT} credit every week at {CREDIT_NAMES}; it resets each week and doesn’t roll over. Save {PERCENT}% on your other orders there, every day. One per
-            order: credit or {PERCENT}% off, not both. Credit and {PERCENT}% off don’t go toward alcohol. At {PERK_LEAD?.name}, a free beer with a purchase, 21+ with ID.
+            Get ${CREDIT} credit every week at each of {CREDIT_NAMES} when you spend ${MIN} there; it resets each week and doesn’t roll over. Save {PERCENT}% on your other orders there, every day. One per
+            order: credit or {PERCENT}% off, not both. Credit and {PERCENT}% off don’t go toward alcohol. At {PERK_LEAD?.name}, a free beer with a purchase, once a day, 21+ with ID.
             Benefits start at each place as it goes live on Tapin. Cancel anytime.
           </p>
           <p className="tpa-links">
