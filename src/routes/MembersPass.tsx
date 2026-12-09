@@ -25,7 +25,7 @@ import { refundAnswer } from "../model/refundWords";
    parents' account share. */
 
 /* The flat town art (Sam, 7 Dec 2026: "we need to update this card as well"). */
-const COLLAGE = asset("/collage/blacksburg-day-full.webp");
+const COLLAGE = asset("/collage/blacksburg-day-full.webp?v=3");
 const MAIL = "mailto:support@tapin.app";
 const TERMS_URL = "https://go.tapin.app/terms-and-conditions";
 const PRIVACY_URL = "https://go.tapin.app/privacy-policy";
