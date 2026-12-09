@@ -861,7 +861,7 @@
   justify-self: start;
   padding: 7px 12px;
   border-radius: 999px;
-  background: #861f41;
+  background: #6e2a3a;
   color: #ffffff;
   font-weight: 600;
   font-size: 12px;
@@ -1093,7 +1093,7 @@
   gap: 6px;
   padding: 7px 12px;
   border-radius: 999px;
-  background: #861f41;
+  background: #6e2a3a;
   color: #ffffff;
   font-weight: 600;
   font-size: 12px;
@@ -1881,7 +1881,7 @@
   height: 340px;
   overflow: hidden;
   border-radius: 14px;
-  background: #861f41;
+  background: #6e2a3a;
 }
 .tpp-fb-sun {
   position: absolute;
@@ -1890,7 +1890,7 @@
   width: 170px;
   height: 170px;
   border-radius: 50%;
-  background: #e5751f;
+  background: #e39a63;
 }
 .tpp-fb-phone {
   position: absolute;
