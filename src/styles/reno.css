@@ -2,8 +2,8 @@
    collage's navy band stands where Virginia Tech maroon is, its sun where
    VT orange is; Plus's money green is Plus's in every town. */
 .reno {
-  --reno-navy: #062a5b;
-  --reno-sun: #ec9a1b;
+  --reno-navy: #3e5f86;
+  --reno-sun: #efb35a;
 }
 /* The collage's arch sits mid-frame: keep it behind the words. */
 .reno-band .tpa-band-art {

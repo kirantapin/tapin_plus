@@ -9757,14 +9757,16 @@ a.hk-link:focus-visible {
   flex-direction: column;
   justify-content: flex-start;
 }
+/* Town colours, option B of five (Sam, 9 Dec 2026: "i like the top right for
+   both"): Blacksburg soft maroon, Reno dusty blue. */
 .tpa-band:has(> .tpa-band-art[src*="blacksburg-day.webp"]) {
-  background: #794120;
+  background: #5e2432;
 }
 /* Reno in the How it works panel's navy and sun, not the bright blue and
    yellow (Sam, 9 Dec 2026: "the first one seems to pop a bit too much it's
    too bright, the others are a bit more pastel"). */
 .tpa-band:has(> .tpa-band-art[src*="reno-day.webp"]) {
-  background: #062a5b;
+  background: #36557a;
 }
 .tpa-band:has(> .tpa-band-art[src*="-day.webp"])::after {
   display: none;
