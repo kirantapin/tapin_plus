@@ -113,3 +113,11 @@
   color: inherit;
   text-underline-offset: 3px;
 }
+
+/* The checkout phone ("What $5 credit looks like") on Reno's ground too. */
+.reno .tpp-fb-stage {
+  background: var(--reno-navy);
+}
+.reno .tpp-fb-sun {
+  background: var(--reno-sun);
+}
