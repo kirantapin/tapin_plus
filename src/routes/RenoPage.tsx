@@ -30,10 +30,11 @@ import "../styles/reno.css";
    Pacific); past that the page says it ended and the checkout is the
    ordinary price. The $14.99 is Sam's: what Reno is said to cost after.
 
-   THE BENEFITS. Blacksburg's, for now: $5 to spend at each spot every month,
-   $5 back every week on $10, 15% off once a day, points. Kiran sets them up
-   at each Reno place; the questions say they switch on as each spot goes
-   live, because on 30 Nov none had them yet.
+   THE BENEFITS (Sam, 9 Dec 2026: "the $5 credit is weekly the 15% off is
+   daily"): $5 credit every week and 15% off every day at Rolled Mountain,
+   Good Days, Dubs and Dorinda's; a free beer with a purchase at Lead Dog
+   Tap Room; points on everything. No "$5 back" in Reno. Kiran sets them up
+   at each place; the questions say they switch on as each spot goes live.
 
    Photos and logos (30 Nov 2026) came from each place's own site and from
    Tapin's storage: public/reno/<id>.jpg and <id>-logo.jpg. */
@@ -49,26 +50,31 @@ const WAS = "$8.99";
 const CREDIT = 5;
 const PERCENT = 15;
 
-type RenoPlace = { id: string; name: string; kind: string; bar?: boolean };
+/* perk: what Plus gets you there, when it isn't the $5 a week and 15%. */
+type RenoPlace = { id: string; name: string; kind: string; bar?: boolean; perk?: string };
 const PLACES: RenoPlace[] = [
   { id: "rolledmountaincreamery", name: "Rolled Mountain Creamery", kind: "Rolled ice cream" },
   { id: "gooddayscafe", name: "Good Days Cafe", kind: "Coffee & cafe" },
   { id: "dubsreno", name: "Dubs Sports Lounge", kind: "Sports bar", bar: true },
-  { id: "leaddogbrewing", name: "Lead Dog Brewing", kind: "Brewery & taproom", bar: true },
-  /* The fifth (Sam, 30 Nov 2026): on Tapin already; its mark and the wings
-     basket from crazydshotchicken.com. */
-  { id: "crazydshotchicken", name: "Crazy D’s Hot Chicken", kind: "Hot chicken" },
+  /* Sam, 9 Dec 2026: Dorinda's in, Crazy D's out; photo and mark from
+     dorindaschocolates.com. */
+  { id: "dorindaschocolates", name: "Dorinda’s Chocolates", kind: "Chocolatier" },
+  { id: "leaddogbrewing", name: "Lead Dog Tap Room", kind: "Brewery & taproom", bar: true, perk: "Free beer with a purchase" },
 ];
+/** The places where Plus is $5 a week and 15% off. */
+const CREDIT_PLACES = PLACES.filter((p) => !p.perk);
+const PERK_LEAD = PLACES.find((p) => p.perk);
 const photo = (id: string) => asset(`/reno/${id}.jpg`);
 const logo = (id: string) => asset(`/reno/${id}-logo.jpg`);
 const LOGOS = PLACES.map((p) => ({ id: p.id, logo: logo(p.id) }));
-const TOTAL = `$${PLACES.length * CREDIT}`;
+const TOTAL = `$${CREDIT_PLACES.length * CREDIT}`;
 /* The flat town art (Sam, 7 Dec 2026). */
 /* ?v=2: the art was recoloured (9 Dec 2026); a new address skips old caches. */
 const COLLAGE = asset("/groups/reno-day.webp?v=3");
 const PAPER_MARK = asset("/brand/plus-paper-mark.svg");
 const list = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
-const BARS = list(PLACES.filter((p) => p.bar).map((p) => p.name));
+const CREDIT_BARS = list(CREDIT_PLACES.filter((p) => p.bar).map((p) => p.name));
+const CREDIT_NAMES = list(CREDIT_PLACES.map((p) => p.name));
 
 const FAQ: { q: string; a: ReactNode }[] = [
   {
@@ -82,15 +88,15 @@ const FAQ: { q: string; a: ReactNode }[] = [
   { q: "How do I cancel and get a refund?", a: `Cancel anytime in the Tapin app. ${refundAnswer("student")}` },
   {
     q: "How does it work?",
-    a: `Get $${CREDIT} to spend at each of the ${PLACES.length} places every month, with no minimum spend. Earn $${CREDIT} back every week when you spend $10 on food and non-alcoholic drinks. Save ${PERCENT}% on your other orders, every day.`,
+    a: `Get $${CREDIT} to spend every week at ${CREDIT_NAMES}, and save ${PERCENT}% on your other orders there, every day. At ${PERK_LEAD?.name}, get a free beer with a purchase (21+). Everything you order earns points.`,
   },
   {
     q: "Are the bars included? How does credit work there?",
-    a: `Yes. At ${BARS}, order on Tapin and show your phone. Your $${CREDIT} credit and the ${PERCENT}% go on anything but alcohol. Everything you order earns points, which you can trade for rewards.`,
+    a: `Yes. At ${CREDIT_BARS}, order on Tapin and show your phone; your $${CREDIT} credit and the ${PERCENT}% go on anything but alcohol. At ${PERK_LEAD?.name}, Plus gets you a free beer with a purchase, 21+ with ID. Everything you order earns points, which you can trade for rewards.`,
   },
   {
     q: "Does my credit roll over? Can I use it with the 15%?",
-    a: `No to both. Your $${CREDIT} at each place resets every month, so use it that month. And it’s one per order: credit on one, ${PERCENT}% off on another.`,
+    a: `No to both. Your $${CREDIT} at each place resets every week, so use it that week. And it’s one per order: credit on one, ${PERCENT}% off on another.`,
   },
   {
     q: "Will my price go up?",
@@ -122,10 +128,11 @@ const Shield = () => (
     <path d="m8.8 12.2 2.2 2.2 4.4-4.6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
-const Coin = () => (
+/* A pint, for Lead Dog's free beer. */
+const Pint = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
-    <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
-    <path d="M14.6 9.4c-.5-.8-1.5-1.2-2.6-1.2-1.5 0-2.6.8-2.6 1.9 0 2.6 5.4 1.3 5.4 4 0 1.1-1.2 1.9-2.8 1.9-1.2 0-2.2-.5-2.7-1.3M12 6.8v1.4m0 7.6v1.4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    <path d="M6.5 5h9l-1.2 14.2a1 1 0 0 1-1 .8H8.7a1 1 0 0 1-1-.8L6.5 5Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+    <path d="M15.3 8.5h1.7a2 2 0 0 1 2 2v2.5a2 2 0 0 1-2 2h-2.3M7 9h8.3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
   </svg>
 );
 const Percent = () => (
@@ -234,7 +241,7 @@ export default function RenoPage() {
             <h1 className="tpg-h1">One membership for Reno’s best local&nbsp;spots.</h1>
             <p className="wc" data-wc="1" data-ph-show="">
               <b className="tnum">{TOTAL}</b>
-              <span>in credit every month</span>
+              <span>in credit every week</span>
             </p>
             {desk ? null : (
               <div className="tpu-act reno-band-act">
@@ -307,9 +314,7 @@ export default function RenoPage() {
                       <span className="tpa-place-words">
                         <b>{v.name}</b>
                         <small>{v.kind}</small>
-                        <small className="tpa-place-perk">
-                          Get ${CREDIT} · Earn ${CREDIT} · Save {PERCENT}%
-                        </small>
+                        <small className="tpa-place-perk">{v.perk ?? `$${CREDIT} a week · Save ${PERCENT}%`}</small>
                       </span>
                     </span>
                   </div>
@@ -324,19 +329,19 @@ export default function RenoPage() {
                   Get ${CREDIT}
                   <br className="tps-ladder-br" /> to spend
                 </b>
-                <span>at each spot every month, no&nbsp;minimum.</span>
-              </p>
-            </li>
-            <li>
-              <p>
-                <b className="tnum">Earn ${CREDIT} back</b>
-                <span>every week when you spend $10.</span>
+                <span>at each spot every&nbsp;week.</span>
               </p>
             </li>
             <li>
               <p>
                 <b className="tnum">Save {PERCENT}%</b>
                 <span>on your other orders, every&nbsp;day.</span>
+              </p>
+            </li>
+            <li>
+              <p>
+                <b>Free beer</b>
+                <span>at {PERK_LEAD?.name} with a purchase,&nbsp;21+.</span>
               </p>
             </li>
           </ol>
@@ -358,15 +363,15 @@ export default function RenoPage() {
               <div className="ov-c-row ov-c-get">
                 <span>You get</span>
                 <b className="tnum">{TOTAL}</b>
-                <small className="tnum">to spend every month, ${CREDIT} at each spot</small>
+                <small className="tnum">to spend every week, ${CREDIT} at each spot</small>
                 <ul className="ov-c-more tnum">
-                  <li>
-                    <Coin />
-                    Earn ${CREDIT} back every week on $10+
-                  </li>
                   <li>
                     <Percent />
                     Save {PERCENT}% every day
+                  </li>
+                  <li>
+                    <Pint />
+                    Free beer at {PERK_LEAD?.name}, 21+
                   </li>
                 </ul>
               </div>
@@ -447,15 +452,15 @@ export default function RenoPage() {
         <section className="tpa-close" aria-label="Join Tapin Plus">
           <img className="tpa-close-paper" src={PAPER_MARK} alt="" width="96" height="76" decoding="async" loading="lazy" />
           <h2 className="tpa-close-h">{on ? `${PRICE} a month for life` : "Join Tapin Plus Reno"}</h2>
-          <p className="tpa-close-line">{on ? "The Reno presale price, locked in for as long as you’re a member. Ends December 31." : `${TOTAL} to spend every month across Reno.`}</p>
+          <p className="tpa-close-line">{on ? "The Reno presale price, locked in for as long as you’re a member. Ends December 31." : `${TOTAL} to spend every week across Reno.`}</p>
           {cta("close")}
         </section>
 
         <footer className="tpa-foot">
           <p>
-            Get ${CREDIT} credit every month at each place, no minimum spend; it resets each month and doesn’t roll over. Earn ${CREDIT} back every week when you spend $10 on food
-            and non-alcoholic drinks. Save {PERCENT}% on your other orders, every day. One per order: credit or {PERCENT}% off, not both. Credit and {PERCENT}% off don’t go toward
-            alcohol. Benefits start at each place as it goes live on Tapin. Cancel anytime.
+            Get ${CREDIT} credit every week at {CREDIT_NAMES}; it resets each week and doesn’t roll over. Save {PERCENT}% on your other orders there, every day. One per
+            order: credit or {PERCENT}% off, not both. Credit and {PERCENT}% off don’t go toward alcohol. At {PERK_LEAD?.name}, a free beer with a purchase, 21+ with ID.
+            Benefits start at each place as it goes live on Tapin. Cancel anytime.
           </p>
           <p className="tpa-links">
             {LEGAL.map((l) => (
