@@ -1,0 +1,498 @@
+/* The map header (shell/MapHero.tsx), after go.tapin.app/pages/plus's
+   plus-hero section: the night map, the floating white header, logo pins,
+   the Plus switch. Flat fills; the only gradient is the photo scrim that
+   keeps the words readable, as on the site. */
+.tpa-home:has(> .mh) {
+  padding-top: 0;
+}
+/* go.tapin.app's layout (Sam, 11 Dec 2026: "the header for tapin plus
+   should look more like this"): a white bar, then the map as a rounded
+   dark card on the light page. */
+.mh {
+  --mh-ink: #141618;
+  --mh-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --mh-w: 1240px;
+  padding: 18px 24px 0;
+  background: #f2f2f0;
+}
+.mh-card {
+  position: relative;
+  max-width: var(--mh-w);
+  height: clamp(600px, 50vw, 700px);
+  margin: 18px auto 0;
+  border-radius: 32px;
+  overflow: hidden;
+  background: var(--mh-ink);
+  color: #fff;
+  isolation: isolate;
+}
+.mh-map {
+  position: absolute;
+  inset: 0;
+}
+.mh-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 40%;
+  filter: brightness(0.4158) contrast(3.33);
+  user-select: none;
+}
+.mh-veil {
+  position: absolute;
+  inset: 0;
+  background: #0b0c0d;
+  opacity: 0;
+}
+.mh.is-on .mh-veil {
+  opacity: 0.5;
+}
+.mh-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, #141618 0%, rgb(20 22 24 / 0.92) 28%, rgb(20 22 24 / 0) 54%);
+  pointer-events: none;
+}
+
+/* The floating white header, as the site's island. */
+.mh-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: var(--mh-w);
+  height: 76px;
+  margin: 0 auto;
+  padding: 0 12px 0 26px;
+  border-radius: 24px;
+  background: #fff;
+  color: var(--mh-ink);
+  box-shadow: 0 1px 2px rgb(20 22 24 / 0.06), 0 8px 24px -12px rgb(20 22 24 / 0.18);
+}
+.mh-logo {
+  display: flex;
+  color: var(--mh-ink);
+}
+.mh-logo svg {
+  width: 120px;
+  height: auto;
+}
+.mh .mh-members {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 16px;
+  background: var(--mh-ink);
+  color: #fff;
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.mh-pins {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mh-pin {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: 58px;
+  height: 58px;
+  margin: -29px 0 0 -29px;
+}
+.mh-logo-pin {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 0 0 3px #fff, 0 10px 20px -6px rgb(0 0 0 / 0.75);
+}
+.mh-logo-pin img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mh-tag {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 14px);
+  width: max-content;
+  transform: translate(-50%, 12px);
+  opacity: 0;
+  filter: blur(6px);
+  pointer-events: none;
+}
+.mh-tag-in {
+  position: relative;
+  display: grid;
+  gap: 1px;
+  padding: 8px 12px 9px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--mh-ink);
+  white-space: nowrap;
+  box-shadow: 0 14px 28px -12px rgb(0 0 0 / 0.8);
+}
+.mh-tag-in::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 12px;
+  height: 12px;
+  margin: -7px 0 0 -6px;
+  border-radius: 0 0 3px;
+  background: #fff;
+  transform: rotate(45deg);
+}
+.mh-tag small {
+  color: #5c6066;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 14px;
+}
+.mh-tag b {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 19px;
+}
+/* The Plus mark: white on a black circle. */
+.mh-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--mh-ink);
+}
+.mh-mark svg {
+  width: 14px;
+  height: 14px;
+}
+.mh.is-on .mh-pin.is-plus {
+  z-index: 2;
+  transform: scale(1.14);
+}
+.mh.is-on .mh-pin.is-plus .mh-logo-pin {
+  box-shadow: 0 0 0 3px #fff, 0 12px 24px -6px rgb(0 0 0 / 0.85);
+}
+.mh.is-on .mh-pin.is-plus .mh-tag {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  filter: none;
+}
+.mh.is-on .mh-pin:not(.is-plus) {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.mh-words {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  height: 100%;
+  padding: 0 84px 56px;
+}
+/* The town, said above the title. */
+.mh .mh-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  margin: 0 0 28px;
+  padding: 0 16px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+}
+.mh .mh-chip span {
+  color: rgb(255 255 255 / 0.66);
+}
+.mh-title {
+  max-width: 9em;
+  margin: 0;
+  font-size: clamp(44px, 5.4vw, 76px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.mh .mh-sub {
+  max-width: 26em;
+  margin: 30px 0 0;
+  color: rgb(255 255 255 / 0.78);
+  font-size: 19px;
+  line-height: 27px;
+}
+.mh-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+.mh-act .tpa-cta,
+.mh-act .mh-switch {
+  box-sizing: border-box;
+  height: 60px;
+}
+.mh-act .tpa-cta {
+  margin: 0;
+  width: auto;
+  min-height: 0;
+  padding: 0 28px;
+  border-radius: 16px;
+}
+.mh .mh-aside {
+  margin: 18px 0 0;
+  color: rgb(255 255 255 / 0.6);
+  font-size: 15px;
+  line-height: 21px;
+}
+
+.mh-switch {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 0 10px 0 18px;
+  border: 0;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+  color: #fff;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mh-switch-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mh-track {
+  position: relative;
+  width: 52px;
+  height: 32px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.24);
+}
+.mh-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(20 22 24 / 0.3);
+}
+.mh-switch[aria-checked="true"] .mh-track {
+  background: #fff;
+}
+.mh-switch[aria-checked="true"] .mh-knob {
+  background: var(--mh-ink);
+  transform: translateX(20px);
+}
+.mh-switch:focus-visible,
+.mh-members:focus-visible,
+.mh-act .tpa-cta:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.mh-note {
+  position: absolute;
+  left: 84px;
+  bottom: 40px;
+  z-index: 3;
+  max-width: 360px;
+  margin: 0;
+  color: rgb(255 255 255 / 0.56);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mh-veil {
+    transition: opacity 700ms var(--mh-ease);
+  }
+  .mh-pin {
+    transition: transform 520ms var(--mh-ease), opacity 420ms var(--mh-ease), filter 420ms var(--mh-ease);
+    transition-delay: calc(var(--i) * 24ms);
+  }
+  .mh-logo-pin {
+    transition: box-shadow 400ms var(--mh-ease);
+  }
+  .mh-tag {
+    transition: transform 260ms var(--mh-ease), opacity 200ms var(--mh-ease), filter 200ms var(--mh-ease);
+  }
+  .mh.is-on .mh-pin.is-plus {
+    transition-delay: calc(120ms + var(--p) * 90ms);
+  }
+  .mh.is-on .mh-pin.is-plus .mh-tag {
+    transition: transform 520ms var(--mh-ease) calc(260ms + var(--p) * 90ms),
+      opacity 360ms var(--mh-ease) calc(260ms + var(--p) * 90ms),
+      filter 520ms var(--mh-ease) calc(260ms + var(--p) * 90ms);
+  }
+  .mh-track {
+    transition: background-color 300ms var(--mh-ease);
+  }
+  .mh-knob {
+    transition: transform 420ms var(--mh-ease), background-color 300ms var(--mh-ease);
+  }
+  .mh-switch {
+    transition: transform 200ms var(--mh-ease);
+  }
+  .mh-switch:active {
+    transform: scale(0.97);
+  }
+}
+
+@media (max-width: 1023px) {
+  .mh {
+    padding: 10px 10px 0;
+  }
+  .mh-card {
+    height: 840px;
+    margin-top: 10px;
+    border-radius: 24px;
+  }
+  .mh-img {
+    object-position: 50% 50%;
+  }
+  .mh-scrim {
+    background: linear-gradient(180deg, #141618 0%, rgb(20 22 24 / 0.94) 40%, rgb(20 22 24 / 0) 58%);
+  }
+  .mh-bar {
+    height: 60px;
+    padding: 0 8px 0 16px;
+    border-radius: 20px;
+  }
+  .mh-logo svg {
+    width: 100px;
+  }
+  .mh-members {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 14px;
+    font-size: 15px;
+  }
+  /* On a phone the pins get their own band, under the buttons and over
+     the note, so a deal label never lands on words. */
+  .mh-pins {
+    inset: 456px 0 100px;
+  }
+  .mh-tag {
+    bottom: calc(100% + 10px);
+  }
+  .mh-tag-in {
+    padding: 6px 10px 7px;
+    border-radius: 10px;
+  }
+  .mh-tag small {
+    font-size: 11px;
+    line-height: 13px;
+  }
+  .mh-tag b {
+    font-size: 13px;
+    line-height: 17px;
+  }
+  .mh-pin {
+    left: calc(var(--mx) * 1%);
+    top: calc(var(--my) * 1%);
+    width: 46px;
+    height: 46px;
+    margin: -23px 0 0 -23px;
+  }
+  .mh-words {
+    display: block;
+    height: auto;
+    width: 100%;
+    padding: 28px 20px 0;
+  }
+  .mh .mh-chip {
+    height: 32px;
+    margin-bottom: 20px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+  .mh-title {
+    font-size: 40px;
+    max-width: 8em;
+  }
+  .mh .mh-sub {
+    margin-top: 22px;
+    font-size: 17px;
+    line-height: 24px;
+  }
+  .mh-act {
+    margin-top: 22px;
+  }
+  .mh-act {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+  .mh-act .tpa-cta,
+  .mh-act .mh-switch {
+    height: 56px;
+  }
+  .mh-act .tpa-cta {
+    flex: 1;
+    min-width: 0;
+    padding: 0 16px;
+  }
+  /* The phone dock already says how spots open. */
+  .mh .mh-aside {
+    display: none;
+  }
+  .mh-switch {
+    flex: none;
+    gap: 10px;
+    min-height: 0;
+    padding: 0 8px 0 14px;
+    font-size: 16px;
+  }
+  .mh-note {
+    left: 20px;
+    right: 20px;
+    bottom: 22px;
+    max-width: none;
+    font-size: 12px;
+    line-height: 16px;
+  }
+}
+
+/* Small phones: the two buttons stay on one line each. */
+.mh-act .tpa-cta {
+  white-space: nowrap;
+}
+@media (max-width: 380px) {
+  .mh-act .tpa-cta {
+    padding: 0 12px;
+    font-size: 15px;
+  }
+  .mh-switch {
+    gap: 8px;
+    padding: 0 6px 0 10px;
+  }
+}
