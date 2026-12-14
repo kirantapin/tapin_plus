@@ -74,7 +74,7 @@ const LOGOS = PLACES.map((p) => ({ id: p.id, logo: logo(p.id) }));
 const TOTAL = `$${CREDIT_PLACES.length * CREDIT}`;
 /* The flat town art (Sam, 7 Dec 2026). */
 /* ?v=2: the art was recoloured (9 Dec 2026); a new address skips old caches. */
-const COLLAGE = asset("/groups/reno-day.webp?v=3");
+const COLLAGE = asset("/groups/reno-close.webp");
 const PAPER_MARK = asset("/brand/plus-paper-mark.svg");
 const list = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
 const CREDIT_BARS = list(CREDIT_PLACES.filter((p) => p.bar).map((p) => p.name));

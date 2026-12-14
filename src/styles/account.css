@@ -22,7 +22,7 @@
   position: relative;
   overflow: hidden;
   height: calc(env(safe-area-inset-top) + 168px);
-  background: #716a62;
+  background: #7e4a41;
 }
 .acc-band-art {
   position: absolute;
@@ -30,7 +30,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 88% 0%;
+  object-position: 66% 100%;
 }
 .acc-back {
   position: absolute;
