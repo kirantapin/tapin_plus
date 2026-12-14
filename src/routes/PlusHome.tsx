@@ -266,7 +266,7 @@ function FlatMark({ className, svgRef }: { className?: string; svgRef?: React.Re
 
 const PAPER_MARK = asset("/brand/plus-paper-mark.svg");
 /* The flat town art (Sam, 7 Dec 2026: "just use the new tapin plus place images"). */
-const COLLAGE = asset("/collage/blacksburg-day.webp?v=3");
+const COLLAGE = asset("/collage/blacksburg-close.webp");
 
 const Play = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true" className="tpa-play">

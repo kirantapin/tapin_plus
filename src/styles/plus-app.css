@@ -9799,3 +9799,55 @@ a.hk-link:focus-visible {
     padding: 20px 0 40px;
   }
 }
+
+/* THE CLOSE-UP TOWN ART (Sam, 14 Dec 2026, picked on go.tapin.app: "let's
+   use these across W6 plus.tapin.app"): one landmark up close, cut at the
+   ground line, the words on the town's ground under it. Same layout as the
+   flat art above, a shorter band, the landmark kept in view. */
+.tpa-band:has(> .tpa-band-art[src*="-close.webp"]) {
+  height: auto;
+  min-height: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.tpa-band:has(> .tpa-band-art[src*="blacksburg-close.webp"]) {
+  background: #7e4a41;
+}
+.tpa-band:has(> .tpa-band-art[src*="reno-close.webp"]) {
+  background: #3f5470;
+}
+.tpa-band:has(> .tpa-band-art[src*="-close.webp"])::after {
+  display: none;
+}
+.tpa-band > .tpa-band-art[src*="-close.webp"] {
+  position: relative;
+  display: block;
+  height: 320px;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+.tpa-band > .tpa-band-art[src*="blacksburg-close.webp"] {
+  object-position: 66% 100%;
+}
+.tpa-band > .tpa-band-art[src*="reno-close.webp"] {
+  object-position: 30% 100%;
+}
+.tpa-band:has(> .tpa-band-art[src*="-close.webp"]) > .tpa-band-title {
+  position: relative;
+  inset: auto;
+  margin: 0 var(--gutter);
+  padding: 16px 0 28px;
+}
+@media (max-width: 1023.98px) {
+  .tpa-band > .tpa-band-art[src*="-close.webp"] {
+    height: 180px;
+  }
+}
+@media (min-width: 1024px) {
+  .tpa-band:has(> .tpa-band-art[src*="-close.webp"]) > .tpa-band-title {
+    margin: 0 40px;
+    padding: 20px 0 40px;
+  }
+}

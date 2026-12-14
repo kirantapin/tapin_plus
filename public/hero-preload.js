@@ -6,7 +6,7 @@
   var path = location.pathname.replace(/\/+$/, "") || "/";
   var urls =
     path === "/"
-      ? ["/collage/blacksburg-day.webp"]
+      ? ["/collage/blacksburg-close.webp"]
       : path === "/parents"
         ? ["/parents/hero-split-parent.webp", "/parents/hero-split-student.webp"]
         : path === "/smiths-landing"
