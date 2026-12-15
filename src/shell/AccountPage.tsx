@@ -2,6 +2,7 @@ import { MONTHLY_CREDIT_NAMES, hasMonthlyCredit } from "../model/monthlyCredit";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { asset } from "../asset";
+import "../styles/town-band.css";
 import { useAuth } from "../context/auth_context";
 import { useEventTracking } from "../context/event_tracking_context";
 import { AppQr, AppleGlyph, appHref, device } from "./GetTheApp";
@@ -18,7 +19,8 @@ import { CREDIT, GLYPHS, Glyph, PERCENT, PLACES } from "../routes/parents_kit";
    No two-column frame, no card inside a card. Styles: styles/account.css. */
 
 /* The flat town art (Sam, 7 Dec 2026: "we need to update this card as well"). */
-const COLLAGE = asset("/collage/blacksburg-close-full.webp");
+/* Blacksburg's icon on its flat red (Sam, 15 Dec 2026; styles/town-band.css). */
+const TOWN_ICON = asset("/towns/blacksburg.svg");
 const PAPER_MARK = asset("/brand/plus-paper-mark.svg");
 const APP_ICON = asset("/brand/tapin-app-icon.png");
 const TERMS_URL = "https://go.tapin.app/terms-and-conditions";
@@ -70,7 +72,7 @@ export function AccountFrame({
       {bar}
       <div className="acc-col">
         <header className="acc-band">
-          <img className="acc-band-art" src={COLLAGE} alt="" decoding="async" />
+          <img className="acc-band-art" src={TOWN_ICON} alt="" decoding="async" />
           <Link className="tpa-glass tpa-signin acc-back" to={back} state={backState} onClick={leave}>
             <svg className="tpa-back" viewBox="0 0 24 24" aria-hidden="true">
               <path d="m15 6-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />

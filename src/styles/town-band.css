@@ -1,0 +1,81 @@
+/* BLACKSBURG'S ICON (Sam, 15 Dec 2026: "you can publish the same for
+   blacksburg too", after /reno). The tower on its flat red, in place of the
+   arch picture: the student header, the member's pass, the account strip and
+   the map header's town label. No shade and no shadow over the icon, and
+   words never sit on it. */
+:root {
+  --town-blacksburg: #d5432f;
+}
+.tpa.tpa-home .tpa-band.town-band.town-band.town-band {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: auto;
+  min-height: 0;
+  padding: 60px 0 24px;
+  background: var(--town-blacksburg);
+}
+.tpa.tpa-home .tpa-band.town-band::after {
+  display: none;
+}
+.tpa.tpa-home .town-band.town-band.town-band .tpa-band-title {
+  position: relative;
+  inset: auto;
+  margin: 0 14px;
+  padding: 0;
+}
+.tpa.tpa-home .town-band .tpa-band-title :is(h1, .tpu-sub) {
+  color: #ffffff;
+  text-shadow: none;
+}
+.town-icon {
+  display: block;
+  width: 152px;
+  height: 152px;
+  margin: 0 auto 20px;
+}
+@media (min-width: 1024px) {
+  .tpa.tpa-home .tpa-band.town-band.town-band.town-band {
+    min-height: 420px;
+    padding: 108px 0 48px;
+  }
+  .tpa.tpa-home .town-band.town-band.town-band .tpa-band-title {
+    margin: 0 48px;
+  }
+  /* The pills on the words' left edge. */
+  .tpa.tpa-home .town-band .tpa-band-top {
+    left: 48px;
+    right: 48px;
+  }
+  .town-icon {
+    position: absolute;
+    top: 50%;
+    right: 112px;
+    width: 288px;
+    height: 288px;
+    margin: -144px 0 0;
+  }
+}
+/* A small laptop: clear of the "Invite only" plate. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .town-icon {
+    right: 48px;
+    width: 208px;
+    height: 208px;
+    margin-top: -104px;
+  }
+}
+
+/* The map header's label. */
+.mh .mh-chip.mh-chip-town {
+  padding-left: 4px;
+}
+.mh-chip-town img {
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  margin-right: 2px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--town-blacksburg);
+}

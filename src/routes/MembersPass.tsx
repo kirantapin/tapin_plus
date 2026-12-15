@@ -2,6 +2,7 @@ import { MONTHLY_CREDIT_NAMES } from "../model/monthlyCredit";
 import { useLayoutEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { asset } from "../asset";
+import "../styles/town-band.css";
 import { useAuth } from "../context/auth_context";
 import { useEventTracking } from "../context/event_tracking_context";
 import { AppQr, AppleGlyph, appHref, device } from "../shell/GetTheApp";
@@ -25,7 +26,8 @@ import { refundAnswer } from "../model/refundWords";
    parents' account share. */
 
 /* The flat town art (Sam, 7 Dec 2026: "we need to update this card as well"). */
-const COLLAGE = asset("/collage/blacksburg-close-full.webp");
+/* Blacksburg's icon on its flat red (Sam, 15 Dec 2026; styles/town-band.css). */
+const TOWN_ICON = asset("/towns/blacksburg.svg");
 const MAIL = "mailto:support@tapin.app";
 const TERMS_URL = "https://go.tapin.app/terms-and-conditions";
 const PRIVACY_URL = "https://go.tapin.app/privacy-policy";
@@ -198,7 +200,7 @@ export function Shell({ children, title = "Your account · Tapin Plus" }: { chil
 export function Pass({ active, who, whoLabel }: { active: boolean; who?: string; whoLabel?: string }) {
   return (
     <section className={active ? "mv-pass" : "mv-pass mv-pass-guest"} aria-label={active ? "Your Tapin Plus membership" : "Tapin Plus Blacksburg"}>
-      <img className="mv-pass-art" src={COLLAGE} alt="" decoding="async" />
+      <img className="mv-pass-art" src={TOWN_ICON} alt="" decoding="async" />
       <div className="mv-pass-head">
         {/* The Plus mark in plain white (Sam, 7 Dec 2026). */}
         <FlatMark className="mv-pass-mark" />

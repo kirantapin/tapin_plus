@@ -89,7 +89,7 @@ export function MapHero({
         ))}
       </ul>
       <div className="mh-words">
-        {chip ? <p className="mh-chip">{chip}</p> : null}
+        {chip ? <p className="mh-chip mh-chip-town">{chip}</p> : null}
         <h1 className="mh-title">{title}</h1>
         <p className="mh-sub">{sub}</p>
         <div className="mh-act">
