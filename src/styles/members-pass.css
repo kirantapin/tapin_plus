@@ -1335,30 +1335,6 @@
   width: 100%;
   margin: 8px 0 0;
 }
-.cs-uses {
-  display: grid;
-  gap: 10px;
-  margin-top: 18px;
-}
-.cs-uses p {
-  font: 600 15px/20px "Gilroy", Arial, sans-serif;
-  color: var(--cs-muted);
-}
-.cs-uses ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.cs-uses li {
-  padding: 8px 12px;
-  border-radius: 999px;
-  background: var(--cs-mint);
-  font: 600 14px/18px "Gilroy", Arial, sans-serif;
-  color: var(--cs-green);
-}
 /* The dark card's ticked lines. */
 .cv-c-more {
   display: grid;
@@ -1863,28 +1839,17 @@
   margin: 0;
   font: 600 17px/22px "Gilroy", Arial, sans-serif;
 }
-.sp-since {
-  display: inline-flex;
-  align-items: center;
+/* One status over the button: the hold, its bar, the seats left. No box. */
+.sp-status {
+  display: grid;
   gap: 10px;
-  justify-self: start;
+  max-width: 440px;
+  margin-top: 6px;
+}
+.sp-since {
   margin: 0;
-  padding: 10px 16px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
-  font: 600 15px/20px "Gilroy", Arial, sans-serif;
-}
-.sp-since i {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--cs-live);
-  box-shadow: 0 0 0 3px rgba(58, 208, 138, 0.25);
-}
-/* No seats left: the dot goes out. */
-.sp-since[data-full] i {
-  background: rgba(255, 255, 255, 0.35);
-  box-shadow: none;
+  font: 500 15px/20px "Gilroy", Arial, sans-serif;
+  color: rgba(255, 255, 255, 0.72);
 }
 .sp-cta {
   justify-self: start;
@@ -1901,14 +1866,27 @@
 .sp-cta:active {
   transform: scale(0.98);
 }
-.sp-fine,
-.sp-hint {
+.sp-fine {
   margin: 0;
   font: 500 14px/19px "Gilroy", Arial, sans-serif;
   color: rgba(255, 255, 255, 0.6);
 }
 .sp-txt .cs-held {
-  background: rgba(255, 255, 255, 0.08);
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+.sp-txt .cs-held-t {
+  font-size: 15px;
+  line-height: 20px;
+}
+.sp-txt .cs-held-track {
+  height: 4px;
+}
+/* Nothing beside the words: they start under the brand, on one edge. */
+.sp-txt:only-child {
+  grid-column: 1 / -1;
+  max-width: 440px;
 }
 .sp-txt .cs-held-t {
   color: rgba(255, 255, 255, 0.7);
@@ -2015,7 +1993,7 @@
 .sp-right {
   display: grid;
   align-content: start;
-  gap: 56px;
+  gap: 72px;
   min-width: 0;
   padding: 52px 52px 48px;
 }
@@ -2024,14 +2002,11 @@
   gap: 16px;
   min-width: 0;
 }
-.sp-kick {
-  font: 600 16px/20px "Gilroy", Arial, sans-serif;
-  color: var(--cs-green);
-}
 .sp-h2 {
   margin: 0 0 4px;
   font: 600 40px/44px "Gilroy", Arial, sans-serif;
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 .spg {
   display: grid;
@@ -2053,12 +2028,57 @@
 .sp-right .dk-tile > b {
   font-size: 58px;
 }
-.sp-right .cs-faq,
 .sp-right .cs-how,
 .sp-right .cs-credit {
+  box-sizing: border-box;
   max-width: none;
   margin: 0;
   width: 100%;
+  padding: 24px;
+  border-radius: 20px;
+  box-shadow: none;
+}
+/* The rule under the example orders is the card above's, word for word. */
+.sp-right .cs-credit .tpp-math {
+  display: none;
+}
+.sp-right .cs-credit .tpp-fb-side {
+  align-content: center;
+}
+.sp-right .cs-how > .tpp-hw {
+  margin-top: 0;
+}
+/* The questions sit on the page, as "every month" does: no box in a box. */
+.cs-qs .tpa-qa summary {
+  align-items: center;
+  gap: 16px;
+  min-height: 60px;
+  padding: 16px 0;
+  font-size: 17px;
+  line-height: 23px;
+  text-wrap: pretty;
+}
+.cs-qs .tpa-qa summary svg {
+  flex: none;
+}
+.cs-qs .tpa-qa p {
+  max-width: 68ch;
+}
+.cs-qs-all {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink, #141618);
+  font: 600 16px/20px "Gilroy", Arial, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.cs-qs-all:focus-visible {
+  outline: 3px solid var(--cs-green);
+  outline-offset: 3px;
 }
 .sp-right > .cs-foot {
   max-width: none;
@@ -2114,37 +2134,6 @@
 }
 .cl-steps .cl-step-app svg {
   margin-top: -2px;
-}
-
-/* Three figures under the claim button (ClaimSeat Proof). */
-.sp-proof {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  max-width: 440px;
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.sp-proof li {
-  display: grid;
-  align-content: start;
-  gap: 4px;
-  padding: 12px 12px 13px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.08);
-}
-.sp-proof b {
-  font: 600 24px/28px "Gilroy", Arial, sans-serif;
-  letter-spacing: -0.02em;
-  color: #ffffff;
-}
-.sp-proof li:first-child b {
-  color: var(--cs-live, #3ad08a);
-}
-.sp-proof span {
-  font: 500 13px/17px "Gilroy", Arial, sans-serif;
-  color: rgba(255, 255, 255, 0.66);
 }
 
 /* The places grid's one line, under its heading (names only on the cards). */
