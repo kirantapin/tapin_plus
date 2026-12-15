@@ -36,6 +36,7 @@ import {
   type SeatInvite,
 } from "../model/claim";
 import { useEndsAt } from "../model/deadline";
+import { MEMBERS_SHORT } from "../model/proof";
 import { firstFigure, refreshPlusPrice, usd, usePlusPriceLoad } from "../model/plus";
 import { onWaitlist, setWaitlistPage } from "../model/waitlist";
 import { pagePolicy, setPagePolicy } from "../model/pagePolicy";
@@ -179,7 +180,7 @@ const Chevron = () => (
    line under it. Then the main page's phone, playing a real $5 order at
    each place, and what the credit goes on. */
 
-function Value({ desk = false }: { desk?: boolean }) {
+function Value() {
   const { price } = usePlusPriceLoad();
   const first = firstFigure(price);
   const monthly = usd(price?.monthly);
@@ -189,38 +190,40 @@ function Value({ desk = false }: { desk?: boolean }) {
   const hidePay = priceHidden();
   /* Sam picked the three verbs (7 Dec 2026, shell/ValueVersions.tsx), on a
      phone and a computer alike. */
-  void desk;
   return (
     <>
-      <ValueThree pay={hidePay || !price ? null : same ? monthly : first} />
-      {/* The refund in one line; the full rule is in the questions. */}
-      <p className="cv-promise">
-        {SHIELD}
-        <span>
-          <b>Save what you pay, or get the difference back.</b> Automatic, with one purchase a month.
-        </span>
-      </p>
-      <section className="tpa-module tps-fb cs-credit" aria-labelledby="cs-credit-h">
-        <h2 id="cs-credit-h" className="tpa-h2">
+      <section className="sp-sec" aria-labelledby="sp-get">
+        <h2 id="sp-get" className="sp-h2">
+          Pay a little. Get a lot.
+        </h2>
+        <ValueThree pay={hidePay || !price ? null : same ? monthly : first}>
+          {/* The refund in one line; the full rule is in the questions. */}
+          <p className="cv-promise">
+            {SHIELD}
+            <span>
+              <b>Save what you pay, or get the difference back.</b> Automatic, with one purchase a month.
+            </span>
+          </p>
+        </ValueThree>
+      </section>
+      <section className="sp-sec" aria-labelledby="cs-credit-h">
+        <h2 id="cs-credit-h" className="sp-h2">
           What $5 credit looks like
         </h2>
-        <CheckoutPhone audience="student" start={0} />
-        <div className="cs-uses">
-          <p>Use it on</p>
-          <ul>
-            <li>Food</li>
-            <li>Non-alcoholic drinks</li>
-            <li>Event tickets</li>
-            <li>Cover and line skips at select places</li>
-          </ul>
+        <p className="spg-hint">Use it on food, non-alcoholic drinks, event tickets, and cover and line skips at select places.</p>
+        <div className="tpa-module tps-fb cs-credit">
+          <CheckoutPhone audience="student" start={0} />
         </div>
       </section>
     </>
   );
 }
 
-/** The questions, the main page's with the claim's first. */
+/** The questions, the main page's with the claim's first. The first few,
+ *  then the rest on a tap. */
+const FIRST_QUESTIONS = 5;
 export function Questions({ member = false, sale = false }: { member?: boolean; sale?: boolean } = {}) {
+  const [all, setAll] = useState(false);
   const { price } = usePlusPriceLoad();
   const monthly = usd(price?.monthly);
   const faq = [
@@ -244,11 +247,12 @@ export function Questions({ member = false, sale = false }: { member?: boolean; 
     ),
   ];
   return (
-    <section className="tpa-module cs-faq" aria-labelledby="cs-faq-h">
-      <h2 id="cs-faq-h" className="tpa-h2">
+    <section className="sp-sec cs-qs" aria-labelledby="cs-faq-h">
+      <h2 id="cs-faq-h" className="sp-h2">
         Questions
       </h2>
-      {faq.map((f) => (
+      <div>
+      {(all ? faq : faq.slice(0, FIRST_QUESTIONS)).map((f) => (
         <details key={f.q} className="tpa-qa">
           <summary>
             <span>{f.q}</span>
@@ -257,8 +261,13 @@ export function Questions({ member = false, sale = false }: { member?: boolean; 
           <p>{f.a}</p>
         </details>
       ))}
+      </div>
+      {all || faq.length <= FIRST_QUESTIONS ? null : (
+        <button type="button" className="cs-qs-all" onClick={() => setAll(true)}>
+          Show all {faq.length} questions
+        </button>
+      )}
     </section>
-
   );
 }
 
@@ -388,7 +397,6 @@ export function MemberRight({ onMail }: { onMail: () => void }) {
     <>
       <main className="sp-right">
         <section className="sp-sec" aria-labelledby="cl-start">
-          <span className="sp-kick">Start here</span>
           <h2 id="cl-start" className="sp-h2">
             Your first $5, in four steps
           </h2>
@@ -406,16 +414,14 @@ export function MemberRight({ onMail }: { onMail: () => void }) {
           </ol>
         </section>
         <section className="sp-sec" aria-labelledby="cl-places">
-          <span className="sp-kick">8 Blacksburg spots</span>
           <h2 id="cl-places" className="sp-h2">
             Where your membership works
           </h2>
           <DeskGrid onOpen={setPlaceOpen} />
         </section>
         <section className="sp-sec" aria-labelledby="cl-month">
-          <span className="sp-kick">Every month</span>
           <h2 id="cl-month" className="sp-h2">
-            What’s yours now
+            What’s yours every month
           </h2>
           <Benefits className="cl-ben" />
         </section>
@@ -433,7 +439,6 @@ function Claimed({ preview }: { preview: boolean }) {
   const four = useFour();
   const { userSession } = useAuth();
   const { track } = useEventTracking();
-  const desk = useMedia("(min-width: 1024px)");
   /* The line stands up beside the words only where there is room for both. */
   const wide = useMedia("(min-width: 1280px)");
   const root = useRef<HTMLDivElement | null>(null);
@@ -501,7 +506,6 @@ function Claimed({ preview }: { preview: boolean }) {
               </div>
             </div>
           </div>
-          {desk ? <p className="sp-hint">Scroll for how to use it</p> : null}
         </aside>
         <MemberRight onMail={() => track("plus_claim_email")} />
       </div>
@@ -554,30 +558,12 @@ function PreviewBar({ at, go }: { at: ClaimPreview; go: (v: ClaimPreview) => voi
    keeps its own page. */
 type SplitCopy = { proof?: boolean; sale?: boolean; title: string; lede: string; since?: string; fine?: string; up: boolean; act?: { label: string; go: (el?: HTMLElement | null) => void }; held?: ReactNode; popupCta: string; dock?: boolean; price?: boolean };
 
-/* ══ PROOF UNDER THE BUTTON (Sam, 25 Nov 2026: "Do we want to have some
-   kind of social proof in there? Like 500 students on plus, saves an average
-   of $60 a month, and $25 to spend each month?") ══════════════════════════
-   Three figures where the decision is made. 500+ is Sam's member count
-   (model/proof.ts, said site-wide). $15 is the monthly credit (model/monthlyCredit.ts). $60 is our
-   estimate, not a measured average (WORTH_NOTE), so it says "est." here;
-   change it to an average only once there's real member data. */
+/* ══ PROOF UNDER THE BUTTON (Sam, 25 Nov 2026; cut to one line 15 Dec 2026,
+   "clean up the left side a bit": the $15 and what it saves are on the
+   right, where the saving carries its basis). 500+ is Sam's member count
+   (model/proof.ts, said site-wide). */
 function Proof() {
-  return (
-    <ul className="sp-proof tnum" aria-label="Tapin Plus in numbers">
-      <li>
-        <b>500+</b>
-        <span>VT students on Plus</span>
-      </li>
-      <li>
-        <b>{MONTHLY_CREDIT_TOTAL}</b>
-        <span>to spend every month</span>
-      </li>
-      <li>
-        <b>~$60</b>
-        <span>saved a month (est.)</span>
-      </li>
-    </ul>
-  );
+  return <p className="sp-fine">{MEMBERS_SHORT}.</p>;
 }
 
 /** True once `el` has scrolled up out of view (never true before it has
@@ -610,18 +596,11 @@ function Split({ copy }: { copy: SplitCopy }) {
             Tapin Plus Blacksburg
           </Link>
           <div className="sp-mid">
-            <DeskSonarV up={copy.up} across={!desk} />
+            {/* The line is for someone standing in it; a seat on sale isn't. */}
+            {copy.sale ? null : <DeskSonarV up={copy.up} across={!desk} />}
             <div className="sp-txt">
               {/* Whose link brought them (model/ambassador.ts). */}
               {fromAmbassador && copy.sale ? <p className="sp-from">{fromAmbassador}</p> : null}
-              {copy.held}
-              {/* The seats left, above the headline (Sam, 2 Dec 2026). */}
-              {copy.since && copy.sale ? (
-                <p className="sp-since tnum" data-full={roundFull() ? "" : undefined}>
-                  <i aria-hidden="true" />
-                  {copy.since}
-                </p>
-              ) : null}
               <h1 className="sp-h">{copy.title}</h1>
               {copy.price ? <p className="sp-name">{WAITLIST_SALE_NAME}</p> : null}
               {copy.price ? (
@@ -632,11 +611,12 @@ function Split({ copy }: { copy: SplitCopy }) {
                 </p>
               ) : null}
               <p className="sp-lede">{copy.lede}</p>
-              {copy.since && !copy.sale ? (
-                <p className="sp-since tnum">
-                  <i aria-hidden="true" />
-                  {copy.since}
-                </p>
+              {/* One status over the button: the hold's time, its bar, the seats left. */}
+              {copy.held || copy.since ? (
+                <div className="sp-status">
+                  {copy.held}
+                  {copy.since ? <p className="sp-since tnum">{copy.since}</p> : null}
+                </div>
               ) : null}
               {copy.act ? (
                 <button ref={cta} type="button" className="sp-cta" onClick={(e) => copy.act?.go(e.currentTarget)}>
@@ -647,31 +627,25 @@ function Split({ copy }: { copy: SplitCopy }) {
               {copy.fine ? <p className="sp-fine">{copy.fine}</p> : null}
             </div>
           </div>
-          {desk ? <p className="sp-hint">Scroll for everything Plus gets you</p> : null}
         </aside>
         <main className="sp-right">
           <section className="sp-sec" aria-labelledby="sp-places">
-            <span className="sp-kick">8 Blacksburg spots</span>
             <h2 id="sp-places" className="sp-h2">
               Where your seat works
             </h2>
             <DeskGrid onOpen={setPlaceOpen} />
           </section>
-          <section className="sp-sec" aria-labelledby="sp-get">
-            <span className="sp-kick">What you get</span>
-            <h2 id="sp-get" className="sp-h2">
-              Pay a little. Get a lot.
-            </h2>
-            <Value desk={desk} />
-          </section>
+          <Value />
           {/* How it works, the main page's card (Sam, 2 Dec 2026: "we should
               also add the card here on how getting tapin works"), with the
               waitlist's price while it's on. */}
-          <section className="tpa-module cs-how" aria-labelledby="sp-how">
-            <h2 id="sp-how" className="tpa-h2">
+          <section className="sp-sec" aria-labelledby="sp-how">
+            <h2 id="sp-how" className="sp-h2">
               How it works
             </h2>
-            {copy.sale ? <HowPhone audience="student" first={WAITLIST_SALE_PRICE} firstLabel="Every month" monthly={WAITLIST_SALE_PRICE} claim /> : <HowPhone audience="student" held />}
+            <div className="tpa-module cs-how">
+              {copy.sale ? <HowPhone audience="student" first={WAITLIST_SALE_PRICE} firstLabel="Every month" monthly={WAITLIST_SALE_PRICE} claim={!hasClaimLink()} /> : <HowPhone audience="student" held />}
+            </div>
           </section>
           <Questions sale={copy.sale} />
           {copy.act && !copy.dock && !desk ? (

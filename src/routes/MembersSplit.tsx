@@ -6,7 +6,6 @@ import { plusPageBack } from "../model/backTo";
 import { device } from "../shell/GetTheApp";
 import PlacePopup, { type PlacePopupPlace } from "../shell/PlacePopup";
 import { openPlusSignIn } from "../shell/PlusCheckout";
-import { useMedia } from "../shell/useMedia";
 import { DeskGrid } from "./ClaimDesk";
 import { MemberRight, Page, Questions } from "./ClaimSeat";
 import { Account, Benefits, Foot, GetApp, Pass, useFour } from "./MembersPass";
@@ -37,7 +36,6 @@ function Brand() {
 export function MemberSplit() {
   const four = useFour();
   const { track } = useEventTracking();
-  const desk = useMedia("(min-width: 1024px)");
   return (
     <Page title="Your account · Tapin Plus" className="tpa tpa-home tps cs cs-split cs-claimed mv-split">
       <div className="sp">
@@ -56,7 +54,6 @@ export function MemberSplit() {
               </div>
             </div>
           </div>
-          {desk ? <p className="sp-hint">Scroll for how to use it</p> : null}
         </aside>
         <MemberRight onMail={() => track("members_email")} />
       </div>
@@ -68,7 +65,6 @@ export function GuestSplit() {
   const { userSession, subscribed } = useAuth();
   const four = useFour();
   const { track } = useEventTracking();
-  const desk = useMedia("(min-width: 1024px)");
   const [placeOpen, setPlaceOpen] = useState<PlacePopupPlace | null>(null);
   const signedIn = !!userSession;
   const loading = userSession === undefined || (signedIn && subscribed === null);
@@ -108,26 +104,22 @@ export function GuestSplit() {
               </div>
             </div>
           </div>
-          {desk ? <p className="sp-hint">Scroll for everything Plus gets you</p> : null}
         </aside>
         <main className="sp-right">
           <section className="sp-sec" aria-labelledby="mv-app">
-            <span className="sp-kick">Already a member?</span>
             <h2 id="mv-app" className="sp-h2">
-              In the Tapin app
+              Already a member?
             </h2>
             {/* On a phone a light button, so signing in stays the one strong action. */}
             <GetApp where="members_guest" tone={device() === "desktop" ? "dark" : "light"} />
           </section>
           <section className="sp-sec" aria-labelledby="mv-places">
-            <span className="sp-kick">8 Blacksburg spots</span>
             <h2 id="mv-places" className="sp-h2">
               Where Plus works
             </h2>
             <DeskGrid onOpen={setPlaceOpen} />
           </section>
           <section className="sp-sec" aria-labelledby="mv-month">
-            <span className="sp-kick">What you get</span>
             <h2 id="mv-month" className="sp-h2">
               Every month with Plus
             </h2>

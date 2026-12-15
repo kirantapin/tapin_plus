@@ -205,7 +205,6 @@ export default function AskParents() {
         </aside>
         <main className="sp-right">
           <section className="sp-sec" aria-labelledby="ask-how">
-            <span className="sp-kick">How it works</span>
             <h2 id="ask-how" className="sp-h2">
               Three steps to Plus
             </h2>
@@ -219,14 +218,12 @@ export default function AskParents() {
             </ol>
           </section>
           <section className="sp-sec" aria-labelledby="ask-get">
-            <span className="sp-kick">What you’re asking for</span>
             <h2 id="ask-get" className="sp-h2">
               Every month with Plus
             </h2>
             <Benefits className="cl-ben" />
           </section>
           <section className="sp-sec" aria-labelledby="ask-places">
-            <span className="sp-kick">8 Blacksburg spots</span>
             <h2 id="ask-places" className="sp-h2">
               Where you’d use it
             </h2>
