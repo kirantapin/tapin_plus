@@ -1,8 +1,10 @@
-/* /reno (30 Nov 2026): the Blacksburg home's parts in Reno's colours. The
-   collage's navy band stands where Virginia Tech maroon is, its sun where
-   VT orange is; Plus's money green is Plus's in every town. */
+/* /reno (30 Nov 2026): the Blacksburg home's parts in Reno's colours, the
+   town icon's since 15 Dec 2026: near-black where Virginia Tech maroon is,
+   butter where VT orange is. The bar's dot and clock keep their amber.
+   Plus's money green is Plus's in every town. */
 .reno {
-  --reno-navy: #3e5f86;
+  --reno-ink: #17181d;
+  --reno-butter: #e8dca7;
   --reno-sun: #efb35a;
 }
 /* THE HEADER: the town's icon on its own flat tile (Sam, 15 Dec 2026). No
@@ -134,13 +136,17 @@
 
 /* How it works: the phone on Reno's ground. */
 .reno .tpp-hw-stage {
-  background: var(--reno-navy);
+  background: var(--reno-ink);
 }
 .reno .tpp-hw-sun {
-  background: var(--reno-sun);
+  background: var(--reno-butter);
+}
+/* The phone's black frame needs an edge on the black ground. */
+.reno .tpp-hw-phone {
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.28);
 }
 .reno :is(.tpp-hw-caret, .tpp-hw-step[data-on] .tpp-hw-ic, .tpp-hw-timer i) {
-  background: var(--reno-navy);
+  background: var(--reno-ink);
 }
 
 .reno .tpa-qa a {
@@ -150,8 +156,8 @@
 
 /* The checkout phone ("What $5 credit looks like") on Reno's ground too. */
 .reno .tpp-fb-stage {
-  background: var(--reno-navy);
+  background: var(--reno-ink);
 }
 .reno .tpp-fb-sun {
-  background: var(--reno-sun);
+  background: var(--reno-butter);
 }

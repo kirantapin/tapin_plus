@@ -70,7 +70,8 @@ const CREDIT_PLACES = PLACES.filter((p) => !p.perk);
 const PERK_LEAD = PLACES.find((p) => p.perk);
 const photo = (id: string) => asset(`/reno/${id}.jpg`);
 const logo = (id: string) => asset(`/reno/${id}-logo.jpg`);
-const LOGOS = PLACES.map((p) => ({ id: p.id, logo: logo(p.id) }));
+/** Step 3's logos: the places with the weekly $5 (Lead Dog's is the beer). */
+const LOGOS = CREDIT_PLACES.map((p) => ({ id: p.id, logo: logo(p.id) }));
 const TOTAL = `$${CREDIT_PLACES.length * CREDIT}`;
 /* The town's icon (Sam, 15 Dec 2026: the new set, "also need to make sure it
    works in different contexts, like on the plus.tapin.app site"). */
@@ -79,6 +80,9 @@ const PAPER_MARK = asset("/brand/plus-paper-mark.svg");
 const list = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
 const CREDIT_BARS = list(CREDIT_PLACES.filter((p) => p.bar).map((p) => p.name));
 const CREDIT_NAMES = list(CREDIT_PLACES.map((p) => p.name));
+const SPOTS = ["no", "one", "two", "three", "four", "five", "six"][CREDIT_PLACES.length] ?? `${CREDIT_PLACES.length}`;
+/** How it works, step 3 (Sam, 15 Dec 2026: it had said a monthly $5 with no minimum). */
+const SAVE_LINE = `$${CREDIT} credit every week at ${SPOTS} spots when you spend $${MIN} there. ${PERCENT}% off your other orders, every day. At Lead Dog, a free beer with a purchase, once a day, 21+.`;
 
 const FAQ: { q: string; a: ReactNode }[] = [
   {
@@ -87,7 +91,7 @@ const FAQ: { q: string; a: ReactNode }[] = [
   },
   {
     q: "What’s the catch?",
-    a: "There isn’t one. Tapin is a handpicked group of Reno places that don’t compete for the same spend but share the same customers. The places fund the perks to reach more people, and Tapin puts the membership fee into promoting them. There’s no minimum spend and no marked-up menu. Cancel anytime.",
+    a: "There isn’t one. Tapin is a handpicked group of Reno places that don’t compete for the same spend but share the same customers. The places fund the perks to reach more people, and Tapin puts the membership fee into promoting them. There’s no marked-up menu. Cancel anytime.",
   },
   { q: "How do I cancel and get a refund?", a: `Cancel anytime in the Tapin app. ${refundAnswer("student")}` },
   {
@@ -426,9 +430,9 @@ export default function RenoPage() {
             How it works
           </h2>
           {on ? (
-            <HowPhone audience="student" first={PRICE} firstLabel="Every month" monthly={PRICE} places={LOGOS} sampleNumber="(775) 555-0142" />
+            <HowPhone audience="student" first={PRICE} firstLabel="Every month" monthly={PRICE} places={LOGOS} saveLine={SAVE_LINE} sampleNumber="(775) 555-0142" />
           ) : (
-            <HowPhone audience="student" places={LOGOS} sampleNumber="(775) 555-0142" />
+            <HowPhone audience="student" places={LOGOS} saveLine={SAVE_LINE} sampleNumber="(775) 555-0142" />
           )}
         </section>
 

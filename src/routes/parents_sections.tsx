@@ -836,7 +836,7 @@ const HUG = asset("/parents/hero-hug.webp");
    parents.css). The refund is the module right under this one. `first` and
    `monthly` are the prices the page shows; `free` a promo link's free first
    month. */
-function studentSteps(first: string, free: boolean, appTab: number, place?: string, forLife = false, held = false, town = false, claim = false): Array<{ glyph: string; when: string; title: string; line: ReactNode }> {
+function studentSteps(first: string, free: boolean, appTab: number, place?: string, forLife = false, held = false, town?: ReactNode, claim = false): Array<{ glyph: string; when: string; title: string; line: ReactNode }> {
   return [
     {
       glyph: GLYPHS.card,
@@ -872,7 +872,7 @@ function studentSteps(first: string, free: boolean, appTab: number, place?: stri
     },
     {
       glyph: GLYPHS.tag,
-      when: "Every month",
+      when: town ? "Every week" : "Every month",
       title: place ? `Save at ${place} and more` : "Save at each place",
       line: place ? (
         <>
@@ -881,7 +881,7 @@ function studentSteps(first: string, free: boolean, appTab: number, place?: stri
       ) : (
         town ? (
           <>
-            {money0(CREDIT)} credit every month at each place, no minimum spend. Then {PERCENT}% off, once a day.
+            {town}
           </>
         ) : (
           <>
@@ -902,6 +902,7 @@ export function HowPhone({
   only,
   held = false,
   places,
+  saveLine,
   sampleNumber,
   claim = false,
 }: {
@@ -909,6 +910,8 @@ export function HowPhone({
   claim?: boolean;
   /** Another town's places for step 3's logos (/reno), in place of Blacksburg's. */
   places?: ReadonlyArray<{ id: string; logo: string }>;
+  /** That town's own offer, as step 3 says it (/reno: the $5 is weekly there). */
+  saveLine?: ReactNode;
   /** Step 2's sample number, in the town's own area code. */
   sampleNumber?: string;
   audience?: Audience;
@@ -945,7 +948,7 @@ export function HowPhone({
   const wk = useRef<Animation[]>([]);
   const list = useRef<HTMLOListElement | null>(null);
   /* The student's app link only takes focus while its step is open. */
-  const steps = student ? studentSteps(first, free, cur === 1 ? 0 : -1, onlyPlace?.name, firstLabel === "Every month" || prices.LIFE, held, !!places, claim) : parentSteps(first, held, prices.LIFE);
+  const steps = student ? studentSteps(first, free, cur === 1 ? 0 : -1, onlyPlace?.name, firstLabel === "Every month" || prices.LIFE, held, places ? saveLine : undefined, claim) : parentSteps(first, held, prices.LIFE);
   useLayoutEffect(() => {
     const el = list.current;
     if (!el) return;
@@ -1182,7 +1185,7 @@ export function HowPhone({
                       Tapin Plus
                     </div>
                     <span className="tpp-hw-lbl tpp-hw-every">
-                      <b>{money0(CREDIT)} credit</b> every month at
+                      <b>{money0(CREDIT)} credit</b> every {places ? "week" : "month"} at
                     </span>
                     <div className="tpp-hw-places">
                       {shownPlaces.map((p) => (
