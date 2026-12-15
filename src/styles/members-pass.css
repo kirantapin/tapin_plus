@@ -1858,6 +1858,11 @@
   color: rgba(255, 255, 255, 0.72);
   text-wrap: pretty;
 }
+/* Whose link brought them, over the held seat. */
+.sp-from {
+  margin: 0;
+  font: 600 17px/22px "Gilroy", Arial, sans-serif;
+}
 .sp-since {
   display: inline-flex;
   align-items: center;
