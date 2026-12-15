@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { installDetailsMotion } from "./shell/detailsMotion";
+import { openAmbassadorLink } from "./model/ambassador";
 
 /* Every accordion on the Plus pages opens and closes in motion. */
 installDetailsMotion();
@@ -37,6 +38,9 @@ import "./styles/gift.css";
 /* The account pages, /in and /parents/account (9 Nov 2026). */
 import "./styles/account.css";
 import "./styles/members-pass.css";
+
+/* Before the router and tracking read the address. */
+openAmbassadorLink();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

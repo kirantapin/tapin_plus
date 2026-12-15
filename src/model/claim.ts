@@ -139,6 +139,8 @@ export const REQUEUED_AT = "waitlist_requeued_at";
    Sam, 8 Dec 2026: "I need a fresh link that works please": KLjeuuP. The
    first, KTbkFW8 (texted 2 Dec), still works. */
 const CLAIM_LINKS: ReadonlyArray<string> = ["KTbkFW8", "KLjeuuP"];
+/** What an ambassador's own link opens with (model/ambassador.ts). */
+export const AMBASSADOR_CLAIM_LINK = CLAIM_LINKS[1];
 const LINK_KEY = "tp_claim_link_v1";
 let linkHere: string | null = null;
 /** The claim link this tab came by, or null. */
