@@ -1,3 +1,4 @@
+import { ambassadorLine } from "../model/ambassador";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ValueThree } from "../shell/ValueVersions";
 import { Link, Navigate, useNavigate } from "react-router-dom";
@@ -596,6 +597,7 @@ function usePastTop(ref: { current: HTMLElement | null }, on: boolean): boolean 
 function Split({ copy }: { copy: SplitCopy }) {
   const [placeOpen, setPlaceOpen] = useState<PlacePopupPlace | null>(null);
   const { track } = useEventTracking();
+  const [fromAmbassador] = useState(ambassadorLine);
   const desk = useMedia("(min-width: 1024px)");
   const cta = useRef<HTMLButtonElement | null>(null);
   const docked = usePastTop(cta, !desk && !!copy.dock && !!copy.act);
@@ -610,6 +612,8 @@ function Split({ copy }: { copy: SplitCopy }) {
           <div className="sp-mid">
             <DeskSonarV up={copy.up} across={!desk} />
             <div className="sp-txt">
+              {/* Whose link brought them (model/ambassador.ts). */}
+              {fromAmbassador && copy.sale ? <p className="sp-from">{fromAmbassador}</p> : null}
               {copy.held}
               {/* The seats left, above the headline (Sam, 2 Dec 2026). */}
               {copy.since && copy.sale ? (

@@ -22,3 +22,41 @@ export function openAmbassadorLink(): void {
   params.set("claim", AMBASSADOR_CLAIM_LINK);
   window.history.replaceState(window.history.state, "", `${base}/claim?${params}${hash}`);
 }
+
+/* WHOSE LINK IT IS, said on /claim (Sam, 15 Dec 2026: "it should say you're
+   using [name]'s link"). Only names listed here are shown: the address can
+   hold any words, and the page must not repeat them. Add a new ambassador's
+   utm_content here; until then theirs reads "an ambassador's link". */
+const AMBASSADORS: Readonly<Record<string, string>> = {
+  adrianna: "Adrianna",
+  ben: "Ben",
+  ellie: "Ellie",
+  grace: "Grace",
+  haiden: "Haiden",
+  hayley: "Hayley",
+  ron: "Ron",
+  violet: "Violet",
+  zoe: "Zoe",
+};
+const KEPT = "tp_ambassador_v1";
+
+/** "You're using Grace's link", or null when no ambassador sent them. Kept
+ *  for the tab, as the claim link is; another tagged link replaces it. */
+export function ambassadorLine(): string | null {
+  if (typeof window === "undefined") return null;
+  const params = new URLSearchParams(window.location.search);
+  const source = params.get("utm_source")?.trim().toLowerCase();
+  let who: string | null = null;
+  try {
+    if (source) {
+      who = source === "ambassador" ? (params.get("utm_content") ?? "").trim().toLowerCase() : null;
+      if (who === null) sessionStorage.removeItem(KEPT);
+      else sessionStorage.setItem(KEPT, who);
+    } else who = sessionStorage.getItem(KEPT);
+  } catch {
+    /* Private mode: the address still says it (who is set before storage). */
+  }
+  if (who === null) return null;
+  const name = Object.prototype.hasOwnProperty.call(AMBASSADORS, who) ? AMBASSADORS[who] : null;
+  return name ? `You’re using ${name}’s link` : "You’re using an ambassador’s link";
+}
