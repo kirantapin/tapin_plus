@@ -36,11 +36,11 @@
   }
   .reno-icon {
     position: absolute;
-    top: 50%;
-    right: 104px;
-    width: 288px;
-    height: 288px;
-    margin: -144px 0 0;
+    top: 24px;
+    right: -64px;
+    width: 560px;
+    height: 560px;
+    margin: 0;
   }
 }
 .reno .tpa-pbar-dot {

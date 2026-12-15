@@ -49,20 +49,19 @@
   }
   .town-icon {
     position: absolute;
-    top: 50%;
-    right: 112px;
-    width: 288px;
-    height: 288px;
-    margin: -144px 0 0;
+    top: 28px;
+    right: -72px;
+    width: 560px;
+    height: 560px;
+    margin: 0;
   }
 }
 /* A small laptop: clear of the "Invite only" plate. */
 @media (min-width: 1024px) and (max-width: 1279.98px) {
   .town-icon {
-    right: 48px;
-    width: 208px;
-    height: 208px;
-    margin-top: -104px;
+    right: -200px;
+    width: 480px;
+    height: 480px;
   }
 }
 
