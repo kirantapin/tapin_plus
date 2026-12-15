@@ -24,6 +24,7 @@ import { refreshPlusPrice, firstFigure, firstForever, firstLasts, firstMonthLine
 import { inviteExpected, inviteFor, type Invite } from "../model/invite";
 import InviteHero from "../shell/InviteHero";
 import { MapHero } from "../shell/MapHero";
+import "../styles/town-band.css";
 import "../styles/map-hero.css";
 import { WW_HEROES, wwHeroProps, wwHeroVariant } from "../model/wwHeroTest";
 import HowSheet from "../shell/HowSheet";
@@ -267,6 +268,8 @@ function FlatMark({ className, svgRef }: { className?: string; svgRef?: React.Re
 const PAPER_MARK = asset("/brand/plus-paper-mark.svg");
 /* The flat town art (Sam, 7 Dec 2026: "just use the new tapin plus place images"). */
 const COLLAGE = asset("/collage/blacksburg-close.webp");
+/* The town's icon in the header (Sam, 15 Dec 2026; styles/town-band.css). */
+const TOWN_ICON = asset("/towns/blacksburg.svg");
 
 const Play = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true" className="tpa-play">
@@ -1230,6 +1233,8 @@ export default function PlusHome({ placeId, bandSrc, bandPos, group }: { placeId
   const desk = useMedia("(min-width: 1024px)");
   /* The map header (shell/MapHero.tsx) on the waitlist home; ?maphero=0 shows the band as it was. */
   const mapHome = wait && !place && !group && new URLSearchParams(window.location.search).get("maphero") !== "0";
+  /* The town's icon, not a photo: every Blacksburg header without a picture of its own. */
+  const townBand = !bandSrc && !invite;
   /* To Members and back, a fade with a very slight zoom (Sam, 3 Nov 2026:
      "a smooth fade. And like a zoom out / zoom in very subtle"): this page
      eases back a touch as it fades, Members arrives a touch large and
@@ -1495,7 +1500,7 @@ export default function PlusHome({ placeId, bandSrc, bandPos, group }: { placeId
         <MapHero
           heroRef={bandRef}
           mark={<LiveMark />}
-          chip={<>Tapin Plus <span>Blacksburg</span></>}
+          chip={<><img src={TOWN_ICON} alt="" width={28} height={28} />Tapin Plus <span>Blacksburg</span></>}
           onMembers={toMembers}
           title={<>Tapin Plus is<br />invite only&nbsp;now</>}
           sub={<>One membership for all your favorites in Blacksburg. Join the waitlist to get&nbsp;in.</>}
@@ -1509,19 +1514,23 @@ export default function PlusHome({ placeId, bandSrc, bandPos, group }: { placeId
       ) : (
       <header
         ref={bandRef}
-        className={`tpa-band${auditHome || memberHome || (wait && !place && !group) ? " tpu-band" : ""}`}
+        className={`tpa-band${auditHome || memberHome || (wait && !place && !group) ? " tpu-band" : ""}${townBand ? " town-band" : ""}`}
         data-group={group?.id}
         data-hero={place ? "place" : invite || hero === "0" ? undefined : hero}
         data-invite={invite && !place && !wait ? "" : undefined}
       >
         {/* The group's own crop is for its own photo, not the collage. */}
-        <img
-          className={`tpa-band-art${group && bandSrc ? " tpg-band-art" : ""}`}
-          src={bandSrc ?? COLLAGE}
-          alt=""
-          decoding="async"
-          style={bandPos ? { objectPosition: bandPos } : undefined}
-        />
+        {townBand ? (
+          <img className="town-icon" src={TOWN_ICON} alt="" width={340} height={340} decoding="async" />
+        ) : (
+          <img
+            className={`tpa-band-art${group && bandSrc ? " tpg-band-art" : ""}`}
+            src={bandSrc ?? COLLAGE}
+            alt=""
+            decoding="async"
+            style={bandPos ? { objectPosition: bandPos } : undefined}
+          />
+        )}
         {/* A Welcome Week student is here for the offer: no town badge, no
             Members (Sam, 5 Nov 2026: "not sure if for the welcome week kids it
             makes sense"). Sign in stays in the foot for anyone who needs it. */}
