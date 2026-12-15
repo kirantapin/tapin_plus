@@ -5,9 +5,43 @@
   --reno-navy: #3e5f86;
   --reno-sun: #efb35a;
 }
-/* The collage's arch sits mid-frame: keep it behind the words. */
-.reno-band .tpa-band-art {
-  object-position: 50% 42%;
+/* THE HEADER: the town's icon on its own flat tile (Sam, 15 Dec 2026). No
+   shade and no shadow: either one turns the butter into dull gold. The icon's
+   holes are drawn in this same colour, so the two change together. Above the
+   headline on a phone, right of it on a computer; words never sit on it. */
+.reno .tpa-wbar + .tpa-band.reno-band[data-hero] {
+  min-height: 0;
+  padding: 60px 0 24px;
+  background: #17181d;
+}
+.reno-band.tpa-band::after {
+  display: none;
+}
+.reno-band .tpa-band-title h1 {
+  text-shadow: none;
+}
+.reno-icon {
+  display: block;
+  width: 168px;
+  height: 168px;
+  margin: 0 auto 20px;
+}
+@media (min-width: 1024px) {
+  .reno .tpa-wbar + .tpa-band.reno-band[data-hero] {
+    min-height: 372px;
+    padding: 100px 0 40px;
+  }
+  .reno .tpa-band.reno-band[data-hero] .tpa-band-title {
+    margin: 0 40px;
+  }
+  .reno-icon {
+    position: absolute;
+    top: 50%;
+    right: 104px;
+    width: 288px;
+    height: 288px;
+    margin: -144px 0 0;
+  }
 }
 .reno .tpa-pbar-dot {
   background: var(--reno-sun);

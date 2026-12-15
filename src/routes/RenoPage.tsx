@@ -72,9 +72,9 @@ const photo = (id: string) => asset(`/reno/${id}.jpg`);
 const logo = (id: string) => asset(`/reno/${id}-logo.jpg`);
 const LOGOS = PLACES.map((p) => ({ id: p.id, logo: logo(p.id) }));
 const TOTAL = `$${CREDIT_PLACES.length * CREDIT}`;
-/* The flat town art (Sam, 7 Dec 2026). */
-/* ?v=2: the art was recoloured (9 Dec 2026); a new address skips old caches. */
-const COLLAGE = asset("/groups/reno-close.webp");
+/* The town's icon (Sam, 15 Dec 2026: the new set, "also need to make sure it
+   works in different contexts, like on the plus.tapin.app site"). */
+const TOWN_ICON = asset("/towns/reno.svg");
 const PAPER_MARK = asset("/brand/plus-paper-mark.svg");
 const list = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
 const CREDIT_BARS = list(CREDIT_PLACES.filter((p) => p.bar).map((p) => p.name));
@@ -230,7 +230,7 @@ export default function RenoPage() {
       </aside>
 
       <header className="tpa-band reno-band" data-group="reno" data-hero="r">
-        <img className="tpa-band-art" src={COLLAGE} alt="" decoding="async" fetchPriority="high" />
+        <img className="reno-icon" src={TOWN_ICON} alt="" width={340} height={340} decoding="async" fetchPriority="high" />
         <div className="tpa-band-top">
           <span className="tpa-glass tpa-badge">
             <FlatMark className="tpa-badge-mark" />
