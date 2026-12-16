@@ -69,7 +69,8 @@ const PLACES: RenoPlace[] = [
 const CREDIT_PLACES = PLACES.filter((p) => !p.perk);
 const PERK_LEAD = PLACES.find((p) => p.perk);
 const photo = (id: string) => asset(`/reno/${id}.jpg`);
-const logo = (id: string) => asset(`/reno/${id}-logo.jpg`);
+/* ?v=2: Dorinda's mark was recut to the flower alone (15 Dec 2026); a new address skips old caches. */
+const logo = (id: string) => asset(`/reno/${id}-logo.jpg?v=2`);
 /** Step 3's logos: the places with the weekly $5 (Lead Dog's is the beer). */
 const LOGOS = CREDIT_PLACES.map((p) => ({ id: p.id, logo: logo(p.id) }));
 const TOTAL = `$${CREDIT_PLACES.length * CREDIT}`;
