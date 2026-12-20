@@ -28,7 +28,7 @@ import "../styles/reno.css";
    long as you're a member: $4.99 a month), the same one /parents sells,
    named for this page until the presale ends (Thu 31 Dec 2026, 11:59pm
    Pacific); past that the page says it ended and the checkout is the
-   ordinary price. The $14.99 is Sam's: what Reno is said to cost after.
+   ordinary price ($3.99 the first month, then $7.99).
 
    THE BENEFITS (Sam, 9 Dec 2026: "the $5 credit is weekly the 15% off is
    daily"; "it's $10 for the $5 weekly"): $5 credit every week when you
@@ -46,9 +46,10 @@ const POLICY = "2220e5ff-12b4-422b-9c18-36be156d4021";
 export const RENO_PRESALE_ENDS = Date.UTC(2027, 0, 1, 7, 59, 0);
 export const RENO_PRESALE_POLICY = POLICY;
 const PRICE = "$4.99";
-/* Sam, 7 Dec 2026: "change /reno and parents to $8.99" (Plus goes to
-   $8.99 in January, as on /claim). */
-const WAS = "$8.99";
+/* The ordinary price, before and after the presale (Sam, 20 Dec 2026: "Keep
+   $7.99" for January; it had said $8.99 since 7 Dec). */
+const FIRST = "$3.99";
+const WAS = "$7.99";
 const CREDIT = 5;
 const PERCENT = 15;
 /** The spend that unlocks the week's $5 (Sam, 9 Dec 2026). */
@@ -85,11 +86,12 @@ const SPOTS = ["no", "one", "two", "three", "four", "five", "six"][CREDIT_PLACES
 /** How it works, step 3 (Sam, 15 Dec 2026: it had said a monthly $5 with no minimum). */
 const SAVE_LINE = `$${CREDIT} credit every week at ${SPOTS} spots when you spend $${MIN} there. ${PERCENT}% off your other orders, every day. At Lead Dog, a free beer with a purchase, once a day, 21+.`;
 
-const FAQ: { q: string; a: ReactNode }[] = [
-  {
+/* While the presale runs, and after: past it nothing here may quote $4.99. */
+const faqFor = (on: boolean): { q: string; a: ReactNode }[] => [
+  ...(on ? [{
     q: "What’s the presale?",
     a: `Join before December 31 and you pay ${PRICE} a month instead of ${WAS}, for as long as you’re a member. Your benefits switch on at each Reno spot as it goes live on Tapin, and we text you when they do.`,
-  },
+  }] : []),
   {
     q: "What’s the catch?",
     a: "There isn’t one. Tapin is a handpicked group of Reno places that don’t compete for the same spend but share the same customers. The places fund the perks to reach more people, and Tapin puts the membership fee into promoting them. There’s no marked-up menu. Cancel anytime.",
@@ -109,7 +111,9 @@ const FAQ: { q: string; a: ReactNode }[] = [
   },
   {
     q: "Will my price go up?",
-    a: `No. Your ${PRICE} a month is locked in for as long as you’re a member, even as more places join. After the presale, new members pay ${WAS} a month.`,
+    a: on
+      ? `No. Your ${PRICE} a month is locked in for as long as you’re a member, even as more places join. After the presale, new members pay ${FIRST} for the first month, then ${WAS} a month.`
+      : `No. After your first month, your ${WAS} a month is locked in for as long as you’re a member, even as more places join.`,
   },
   {
     q: "Is Tapin Plus anywhere else?",
@@ -441,7 +445,7 @@ export default function RenoPage() {
           <h2 id="reno-faq" className="tpa-h2">
             Questions
           </h2>
-          {FAQ.map((f) => (
+          {faqFor(on).map((f) => (
             <details
               key={f.q}
               className="tpa-qa"

@@ -15,7 +15,6 @@ import {
   WAITLIST_SALE_PRICE,
   WAITLIST_SALE_WAS,
   WAITLIST_SALE_NAME,
-  WAITLIST_SALE_WAS_WHEN,
   backCopy,
   skipSaleOn,
   backInLine,
@@ -230,7 +229,7 @@ export function Questions({ member = false, sale = false }: { member?: boolean; 
     ...(sale
       ? [{
           q: "Who gets this price?",
-          a: `${hasClaimLink() ? "Anyone with this link." : "Everyone who was on the waitlist as of 2pm Eastern on Wednesday, December 2."} It’s ${WAITLIST_SALE_PRICE} a month for life, discounted from ${WAITLIST_SALE_WAS}, until ${WAITLIST_SALE_ENDS_TEXT}. ${WAITLIST_SALE_WAS_WHEN} Claim it in time and your price is locked in for as long as you’re a member, even as more places join. You’ll see it before you pay. Cancel anytime in the Tapin app.`,
+          a: `${hasClaimLink() ? "Anyone with this link." : "Everyone who was on the waitlist as of 2pm Eastern on Wednesday, December 2."} It’s ${WAITLIST_SALE_PRICE} a month for life, discounted from ${WAITLIST_SALE_WAS}, until ${WAITLIST_SALE_ENDS_TEXT}. Claim it in time and your price is locked in for as long as you’re a member, even as more places join. You’ll see it before you pay. Cancel anytime in the Tapin app.`,
         }]
       : []),
     /* A member has claimed already: nothing to explain about claiming. */
@@ -683,7 +682,7 @@ function Split({ copy }: { copy: SplitCopy }) {
 /* The batch is shut (roundFull, model/claim.ts; Sam, 4 Dec 2026: "we'll
    reopen in a few days"). */
 const FULL_TITLE = "This batch is full.";
-const FULL_LEDE = `All ${ROUND_SEATS} seats are taken. We’re opening more in a few days. ${WAITLIST_SALE_WAS_WHEN}`;
+const FULL_LEDE = `All ${ROUND_SEATS} seats are taken. We’re opening more in a few days.`;
 
 /* A texted link's own code (?claim=aAJ29fk, Sam, 2 Dec 2026): says which link
    was opened. The current one opens the waitlist's price
@@ -779,7 +778,7 @@ export default function ClaimSeat() {
               ? { title: FULL_TITLE, lede: FULL_LEDE, popupCta: "Got it" }
               : {
                   title: state.listed ? "You’re off the waitlist." : "Claim your seat.",
-                  lede: `${WAITLIST_SALE_WAS_WHEN} Join by ${WAITLIST_SALE_ENDS_TEXT}, and your ${WAITLIST_SALE_PRICE} is locked in for life.`,
+                  lede: `Join by ${WAITLIST_SALE_ENDS_TEXT}, and your ${WAITLIST_SALE_PRICE} is locked in for life.`,
                   fine: "Cancel anytime in the Tapin app.",
                   act: { label: "Join Tapin Plus", go: claimNow },
                   popupCta: "Join Tapin Plus",

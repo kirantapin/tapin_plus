@@ -553,7 +553,7 @@ export default function ParentsHome() {
         <span className="tnum">
           {held ? (
             <>
-              <b>Holiday price</b> until January&nbsp;1
+              <b>Their price, locked in</b>
             </>
           ) : LIFE ? (
             <>
