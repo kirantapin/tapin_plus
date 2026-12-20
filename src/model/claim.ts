@@ -83,22 +83,13 @@ export const WAITLIST_SALE_HOURS = 28 * 24;
 /* Sam, 2 Dec 2026: "let's not have it be the black friday offer, it'd just be
    you're off the waitlist, and the offer is $4.99 for life discoutned from
    $7.99". Then (4 Dec 2026): "the $4.99 deal should be discounted from
-   $14.99/month which is what it'll go up to beginning of 2027". The page
-   says when, so the struck price reads as the coming price, not a past one
-   (WAITLIST_SALE_WAS_WHEN). */
+   $14.99/month which is what it'll go up to beginning of 2027" (dropped). */
 /* Sam, 7 Dec 2026: "we can call this the end of year special for tapin
-   plus, discounted from $8.99", and Plus goes to $8.99 in January (not
-   $14.99). Today's bundle is $7.99 with 2220e5ff $3 off: when Kiran raises
-   it to $8.99, the policy must become $4 off the same moment, or for-life
-   members are billed $5.99. */
+   plus". The price it's struck from is the ordinary $7.99: Sam, 20 Dec 2026,
+   "Keep $7.99" for January (it had said $8.99 from January since 7 Dec). */
 export const WAITLIST_SALE_NAME = "End of year special";
 export const WAITLIST_SALE_PRICE = "$4.99";
-export const WAITLIST_SALE_WAS = "$8.99";
-/** The same, as a number: what the checkout strikes for this offer
- *  (Sam, 8 Dec 2026: "the pop up modal on the claim page should be
- *  discouting from 8.99"). */
-export const WAITLIST_SALE_WAS_USD = 8.99;
-export const WAITLIST_SALE_WAS_WHEN = "Plus goes up to $8.99 a month in January.";
+export const WAITLIST_SALE_WAS = "$7.99";
 /* Seats in this round (Sam, 2 Dec 2026: "we have 25 spots, 14 seats are left
    out of the 25"). The 11 taken were sold off the site, so the checkout and
    analytics don't show them. A count Sam gave, as of 2 Dec: change it by hand

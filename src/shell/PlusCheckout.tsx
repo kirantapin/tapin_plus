@@ -22,7 +22,6 @@ import { sendServerLead } from "../context/meta_pixel";
 import { priceHidden } from "../model/priceGate";
 import { PLACE_FOREVER_ENDS_LABEL } from "../model/campaign";
 import { pagePolicy, pagePolicyPlace } from "../model/pagePolicy";
-import { WAITLIST_SALE_POLICY, WAITLIST_SALE_WAS_USD } from "../model/claim";
 import { GroupClock } from "./GroupBits";
 import { WELCOME_WEEK } from "../model/groups";
 import { InviteClock } from "./WelcomeOffer";
@@ -1144,11 +1143,8 @@ function Review({
   const months = lasts && lasts !== "forever" ? lasts.periods : 1;
   const lasting = lasts === "forever" || months > 1;
   const { period } = price;
-  /* For life and under the ordinary price: the ordinary price is shown struck.
-     /claim's End of year special strikes the January price instead, as the
-     page does (model/claim.ts). The policy is shared with other pages, so
-     it goes by the page too. */
-  const was = pagePolicy() === WAITLIST_SALE_POLICY && window.location.pathname === "/claim" ? WAITLIST_SALE_WAS_USD : price.monthly;
+  /* For life and under the ordinary price: the ordinary price is shown struck. */
+  const was = price.monthly;
   const saving = lasts === "forever" && today > 0 && today < was;
   const thenRow =
     lasts === "forever"

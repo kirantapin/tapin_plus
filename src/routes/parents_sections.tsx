@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { PayGet, LockedIn } from "../shell/OfferVersions";
-import { Clock } from "../shell/WelcomeOffer";
 import { asset } from "../asset";
 import { BAR_IDS, logoField, venues } from "../model/content";
 import { SAMPLE_GIFT } from "../model/gift";
@@ -202,62 +201,24 @@ export function OfferPrice() {
   );
 }
 
-/* ══ THE PRICE CARD (Sam, 9 Nov 2026: "a holiday countdown ... the price
-   at the end of this year jumps up to $14.99 a month, $7.99 is locked in",
-   then "there are a lot of numbers here" and /impeccable redesign, picking
-   "the price leads", the countdown in the card) ═══════════════════════════════
-   The monthly price leads, set large; under it the holiday tag with the days
-   left, and one line on what locked in means. $14.99 is a future price, so
-   it is said, never struck through as if it were the old one. The monthly
-   comes from the cart (a promo link's stays its own). After the year turns
-   the tag and the line go and the price stands alone. */
-export const HOLIDAY_ENDS = Date.parse("2027-01-01T00:00:00-05:00");
+/* NO JANUARY RISE (Sam, 20 Dec 2026: "Keep $7.99"). The days-left countdown
+   to January 1 and its "then $8.99 for new gifts" are gone from every card
+   here: the price doesn't change, so nothing runs out. */
 
 /* ══ THE PRICE CARD, PAY / GET (Sam, 10 Nov 2026, of the student page's C:
    "this is great, for both the moms and regular page") ═══════════════════════
-   What you pay and what they get as two rows (shell/OfferVersions.tsx), then
-   the holiday price the old card carried: $MONTHLY locked in, $14.99 for new
-   gifts from January 1, the days left. After the year turns, the two rows
-   alone. */
+   What you pay and what they get as two rows (shell/OfferVersions.tsx). */
 export function PayGetLead({ lower = false, held = false }: { lower?: boolean; held?: boolean }) {
   const { FIRST, MONTHLY, LIFE, WAS } = useParentPrice();
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = window.setInterval(() => setNow(Date.now()), 60_000);
-    return () => window.clearInterval(t);
-  }, []);
-  const left = HOLIDAY_ENDS - now;
-  const days = Math.floor(left / 86_400_000);
-  const when = left <= 0 ? null : days < 1 ? "ends tonight" : days === 1 ? "1 day left" : `${days} days left`;
   return (
     <div className="ov ov-c" data-ph-show="">
       {/* The launch sale: the full price struck, "for life". */}
       <PayGet first={FIRST} monthly={MONTHLY} they hidden={held} was={LIFE ? WAS : undefined} />
       {/* With Count under it (ParentsCount), pay/get alone here. */}
       {lower ? null : <LockedIn monthly={MONTHLY} they />}
-      {when && !lower ? (
-        <>
-          {/* One line (Sam, 11 Nov 2026: "there's a bit too much going on
-              here"). The lock band above already says their price is theirs
-              for as long as they're on it; this says only what changes, and
-              when. */}
-          <p className="ov-ends">
-            <Clock />
-            <span className="tnum">
-              {when} <i>· {money(AFTER_HOLIDAY)} for new gifts from January&nbsp;1</i>
-            </span>
-          </p>
-        </>
-      ) : null}
     </div>
   );
 }
-/* $12.99, as on the student pages (Sam, 17 Nov 2026: "make the parents
-   january price $12.99 too"; was $14.99). */
-/* $14.99, the parents' regular price (17 Nov 2026), so the January line
-   and the struck price agree. */
-/* $8.99 (Sam, 7 Dec 2026: "change /reno and parents to $8.99"). */
-export const AFTER_HOLIDAY = 8.99;
 
 /* ══ THE BLACK FRIDAY–CYBER MONDAY CLOCK (Sam, 25 Nov 2026: "the $4.99
    discounted from $14.99 should be ending after Cyber Monday. We need a
@@ -346,59 +307,19 @@ export function BfcmLine({ short = false }: { short?: boolean }) {
    to the parents page too") ═══════════════════════════════════════════════
    The students card's lower half (shell/LowerVersions.tsx, 3 · Count): one
    big number with its bar, the button, then one line that opens on the
-   price lock, the refund and cancelling. The parents' price has no spots:
-   what runs out for them is the holiday price, so the big number is the
-   days left before new gifts cost $14.99 (January 1). The bar runs from 9
-   November, when that countdown started. The list under the card (points,
-   the text before each bill) folds into the line. ?lowv=0 shows the old
-   card, as on the students page. */
-const HOLIDAY_FROM = Date.parse("2026-11-09T00:00:00-05:00");
+   price lock, the refund and cancelling. The parents' price has no spots
+   and no end, so only a special's clock ever shows above the button. The
+   list under the card (points, the text before each bill) folds into the
+   line. ?lowv=0 shows the old card, as on the students page. */
 /** `held`: the price after their number (model/priceGate.ts, Sam, 16 Nov
  *  2026: "now hide the price on the parents page too"). */
 export function ParentsCount({ join, held = false }: { join: ReactNode; held?: boolean }) {
   const { MONTHLY, LIFE } = useParentPrice();
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = window.setInterval(() => setNow(Date.now()), 60_000);
-    return () => window.clearInterval(t);
-  }, []);
-  const left = HOLIDAY_ENDS - now;
-  const days = Math.floor(left / 86_400_000);
-  const share = Math.max(0, Math.min(1, left / (HOLIDAY_ENDS - HOLIDAY_FROM)));
-  /* The special's clock while it's on; its rate stays for life, so there is
-     no January line under it. */
+  /* The special's clock while it's on. */
   const bfcm = useBfcmOn();
   return (
     <div className="lw lw-3 tpp-lw">
-      {bfcm ? (
-        <BfcmClock />
-      ) : left > 0 ? (
-        <>
-          <div className="lw-3-count tnum">
-            {days >= 1 ? <b>{days}</b> : null}
-            <p>
-              <span>
-                {days >= 1 ? (days === 1 ? "day" : "days") + " left" : "Ends tonight"}{" "}
-                {held ? "at the holiday price" : LIFE ? `at the ${PARENT_RATE}` : <>at {MONTHLY}&nbsp;a&nbsp;month</>}
-              </span>
-              <small>
-                {held ? (
-                  <>then the price goes up for new gifts from January&nbsp;1</>
-                ) : LIFE ? (
-                  <>
-                    {MONTHLY} a month for life, then {money(AFTER_HOLIDAY)} for new gifts from January&nbsp;1
-                  </>
-                ) : (
-                  <>then {money(AFTER_HOLIDAY)} for new gifts from January&nbsp;1</>
-                )}
-              </small>
-            </p>
-          </div>
-          <span className="lw-bar" aria-hidden="true">
-            <i style={{ transform: `scaleX(${share})` }} />
-          </span>
-        </>
-      ) : null}
+      {bfcm ? <BfcmClock /> : null}
       {join}
       <details className="lw-3-more">
         <summary>
@@ -428,30 +349,14 @@ export function ParentsCount({ join, held = false }: { join: ReactNode; held?: b
 }
 export function PriceLead() {
   const { FIRST, MONTHLY, LIFE, WAS } = useParentPrice();
-  /* Checked each minute so the days turn over at midnight. */
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = window.setInterval(() => setNow(Date.now()), 60_000);
-    return () => window.clearInterval(t);
-  }, []);
-  const left = HOLIDAY_ENDS - now;
-  const days = Math.floor(left / 86_400_000);
-  const when = left <= 0 ? null : days < 1 ? "Ends tonight" : days === 1 ? "1 day left" : `${days} days left`;
   return (
     <div className="tpp-price" data-ph-show="">
-      {/* The price after Jan 1 struck beside it, as a compare-at price
-          (Sam, 9 Nov 2026: "we should just have a compare at price, strike
-          through price next to the $7.99"); true because new gifts go to it
-          on Jan 1, which the tag says. The first month under it ("aren't we
-          still doing the $3.99/month to start?"). */}
       {/* The first month leads (Sam, 9 Nov 2026: "let's have the $3.99 be
           the big one here, and the $7.99 be below"). */}
       <p className="tpp-price-fig tnum">
         <b>{FIRST}</b>
         <span>{LIFE ? "a month, for life" : "first month"}</span>
       </p>
-      {/* The monthly whole ("$7.99/month"), the compare-at price after it
-          (9 Nov 2026 polish). */}
       <p className="tpp-price-then tnum">
         {LIFE ? (
           <>
@@ -462,18 +367,7 @@ export function PriceLead() {
             Then <b>{MONTHLY}/month</b>
           </>
         )}
-        {when && !LIFE ? (
-          <s>
-            <span className="tpp-sr">was </span>
-            {money(AFTER_HOLIDAY)}
-          </s>
-        ) : null}
       </p>
-      {when ? (
-        <p className="tpp-price-tag tnum">
-          Holiday price, locked in <i aria-hidden="true" /> <b>{when}</b>
-        </p>
-      ) : null}
       <p className="tpp-price-what">
         <b>${CREDIT} credit</b> every month at each of {MONTHLY_CREDIT_SPOTS}{"\u00a0"}spots.
       </p>

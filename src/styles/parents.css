@@ -3574,3 +3574,11 @@
   font: 500 14px/19px "Gilroy", Arial, sans-serif;
   color: var(--muted, #5d6166);
 }
+
+/* No countdown above the parents' button (20 Dec 2026, "Keep $7.99"): the
+   button follows the offer directly, without the rule that set the count off. */
+.tpp .tpp-offer .tpp-lw:not(:has(.bf)) {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
