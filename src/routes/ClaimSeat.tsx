@@ -26,7 +26,6 @@ import {
   inWaitlistSale,
   markSaleClaim,
   readInvite,
-  roundSeatsLine,
   ROUND_SEATS,
   roundFull,
   saleClaimHere,
@@ -610,7 +609,7 @@ function Split({ copy }: { copy: SplitCopy }) {
                 </p>
               ) : null}
               <p className="sp-lede">{copy.lede}</p>
-              {/* One status over the button: the hold's time, its bar, the seats left. */}
+              {/* One status over the button: the hold's time and its bar. No seat count (Sam, 21 Dec 2026: the hand-set "3 of 25 seats left" removed). */}
               {copy.held || copy.since ? (
                 <div className="sp-status">
                   {copy.held}
@@ -773,7 +772,6 @@ export default function ClaimSeat() {
             sale: true,
             proof: true,
             price: true,
-            since: roundSeatsLine,
             ...(roundFull()
               ? { title: FULL_TITLE, lede: FULL_LEDE, popupCta: "Got it" }
               : {
@@ -847,13 +845,12 @@ export default function ClaimSeat() {
           popupCta: "Skip the waitlist",
         }
       : state.kind === "out" && sale && roundFull()
-      ? { sale: true, proof: true, price: true, since: roundSeatsLine, title: FULL_TITLE, lede: FULL_LEDE, up: true, popupCta: "Got it" }
+      ? { sale: true, proof: true, price: true, title: FULL_TITLE, lede: FULL_LEDE, up: true, popupCta: "Got it" }
       : state.kind === "out" && sale
       ? {
           sale: true,
           proof: true,
           price: true,
-          since: roundSeatsLine,
           title: hasClaimLink() ? "Claim your seat." : "You’re off the waitlist.",
           held: hasClaimLink() ? <Held endsMs={seatHoldEnds()} onEnd={onEnd} hours={SEAT_HOLD_HOURS} /> : undefined,
           lede: hasClaimLink()

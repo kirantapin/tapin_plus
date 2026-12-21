@@ -101,6 +101,7 @@ export const ROUND_SEATS = 25;
    putting the seats back. Sam, 7 Dec 2026: "can you have 3 available seats
    instead of 0?" */
 export const ROUND_SEATS_LEFT = 3;
+/** Not shown since 21 Dec 2026 (Sam: remove the hand-set seats line). */
 export const roundSeatsLine = `${ROUND_SEATS_LEFT} of ${ROUND_SEATS} seats left`;
 export const roundFull = (): boolean => ROUND_SEATS_LEFT <= 0;
 /** The first close, which the back of the line is counted from. */
